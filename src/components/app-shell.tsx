@@ -93,8 +93,8 @@ export function AppShell({
         </span>
       )}
       <div className="leading-tight">
-        <p className="text-[13px] font-bold text-white">سامانه مدیریت کارها</p>
-        <p className="text-[11px] text-white/50">اداره کل آموزش و پرورش استان همدان</p>
+        <p className="text-[13px] font-bold text-white">برمک</p>
+        <p className="text-[11px] text-white/50">برنامه ریزی و مدیریت کارها</p>
       </div>
     </div>
   );

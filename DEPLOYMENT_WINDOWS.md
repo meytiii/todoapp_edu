@@ -22,17 +22,17 @@ npm -v
 در نصب PostgreSQL یک رمز برای کاربر `postgres` تعیین می شود. سپس پایگاه داده و کاربر اختصاصی برنامه را بسازید:
 
 ```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE USER todoapp WITH PASSWORD 'RAMZ-E-GHOVI';"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE USER barmak WITH PASSWORD 'RAMZ-E-GHOVI';"
 ```
 
 ```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE todoapp OWNER todoapp ENCODING 'UTF8';"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE barmak OWNER todoapp ENCODING 'UTF8';"
 ```
 
 بررسی اتصال:
 
 ```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U todoapp -d todoapp -c "select now();"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U barmak -d barmak -c "select now();"
 ```
 
 سرویس PostgreSQL باید روی Automatic باشد:
@@ -43,10 +43,10 @@ Get-Service postgresql* | Set-Service -StartupType Automatic
 
 ## ۲. استقرار فایل های برنامه
 
-پوشه برنامه را در مسیری بدون فاصله و بدون نیاز به دسترسی Administrator کپی کنید، برای نمونه `C:\apps\hamadan-tasks`.
+پوشه برنامه را در مسیری بدون فاصله و بدون نیاز به دسترسی Administrator کپی کنید، برای نمونه `C:\apps\barmak`.
 
 ```powershell
-cd C:\apps\hamadan-tasks
+cd C:\apps\barmak
 npm ci
 ```
 
@@ -61,9 +61,9 @@ notepad .env
 
 | کلید | توضیح |
 | --- | --- |
-| `DATABASE_URL` | `postgresql://todoapp:RAMZ-E-GHOVI@localhost:5432/todoapp?schema=public` |
+| `DATABASE_URL` | `postgresql://barmak:RAMZ-E-GHOVI@localhost:5432/todoapp?schema=public` |
 | `SESSION_SECRET` | رشته تصادفی حداقل ۳۲ کاراکتری. با دستور زیر بسازید |
-| `UPLOAD_DIR` | مسیر ذخیره پیوست ها، برای نمونه `C:\apps\hamadan-tasks\uploads` |
+| `UPLOAD_DIR` | مسیر ذخیره پیوست ها، برای نمونه `C:\apps\barmak\uploads` |
 | `COOKIE_SECURE` | تا وقتی TLS راه اندازی نشده `false` بماند. بعد از HTTPS آن را `true` کنید |
 | `RUN_SCHEDULER` | پیش فرض `true`. فقط اگر بیش از یک نمونه از برنامه اجرا می کنید روی `false` بگذارید |
 
@@ -76,7 +76,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 پوشه پیوست ها را بسازید و مطمئن شوید حساب سرویس به آن دسترسی نوشتن دارد:
 
 ```powershell
-New-Item -ItemType Directory -Force -Path C:\apps\hamadan-tasks\uploads
+New-Item -ItemType Directory -Force -Path C:\apps\barmak\uploads
 ```
 
 ## ۳. ساخت پایگاه داده و داده اولیه
@@ -112,47 +112,47 @@ npm start
 NSSM را از `nssm.cc` دانلود و در `C:\tools\nssm\nssm.exe` قرار دهید (فایل exe با معماری سیستم خودتان، 64-bit).
 
 ```powershell
-C:\tools\nssm\nssm.exe install HamadanTasks "C:\Program Files\nodejs\node.exe" "C:\apps\hamadan-tasks\node_modules\next\dist\bin\next" start
+C:\tools\nssm\nssm.exe install Barmak "C:\Program Files\nodejs\node.exe" "C:\apps\barmak\node_modules\next\dist\bin\next" start
 ```
 
 تنظیمات ضروری:
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks AppDirectory C:\apps\hamadan-tasks
+C:\tools\nssm\nssm.exe set Barmak AppDirectory C:\apps\barmak
 ```
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks AppEnvironmentExtra NODE_ENV=production
+C:\tools\nssm\nssm.exe set Barmak AppEnvironmentExtra NODE_ENV=production
 ```
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks AppStdout C:\apps\hamadan-tasks\logs\out.log
+C:\tools\nssm\nssm.exe set Barmak AppStdout C:\apps\barmak\logs\out.log
 ```
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks AppStderr C:\apps\hamadan-tasks\logs\err.log
+C:\tools\nssm\nssm.exe set Barmak AppStderr C:\apps\barmak\logs\err.log
 ```
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks Start SERVICE_AUTO_START
+C:\tools\nssm\nssm.exe set Barmak Start SERVICE_AUTO_START
 ```
 
 ```powershell
-New-Item -ItemType Directory -Force -Path C:\apps\hamadan-tasks\logs
+New-Item -ItemType Directory -Force -Path C:\apps\barmak\logs
 ```
 
 ```powershell
-Start-Service HamadanTasks
+Start-Service Barmak
 ```
 
 بررسی وضعیت و لاگ:
 
 ```powershell
-Get-Service HamadanTasks
+Get-Service Barmak
 ```
 
 ```powershell
-Get-Content C:\apps\hamadan-tasks\logs\err.log -Tail 50
+Get-Content C:\apps\barmak\logs\err.log -Tail 50
 ```
 
 ### روش ب: PM2
@@ -162,8 +162,8 @@ npm install -g pm2 pm2-windows-startup
 ```
 
 ```powershell
-cd C:\apps\hamadan-tasks
-pm2 start "npm" --name hamadan-tasks -- start
+cd C:\apps\barmak
+pm2 start "npm" --name barmak -- start
 ```
 
 ```powershell
@@ -174,12 +174,12 @@ pm2 save
 pm2-startup install
 ```
 
-در این روش پس از هر بار `npm run build` دستور `pm2 restart hamadan-tasks` را اجرا کنید.
+در این روش پس از هر بار `npm run build` دستور `pm2 restart barmak` را اجرا کنید.
 
 ## ۶. فایروال ویندوز
 
 ```powershell
-New-NetFirewallRule -DisplayName "Hamadan Tasks 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Domain,Private
+New-NetFirewallRule -DisplayName "Barmak 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Domain,Private
 ```
 
 از شبکه داخلی، آدرس `http://SERVER-IP:3000` در دسترس خواهد بود. آدرس IP ثابت سرور را در DNS داخلی یا در پیام به کارکنان ثبت کنید.
@@ -187,7 +187,7 @@ New-NetFirewallRule -DisplayName "Hamadan Tasks 3000" -Direction Inbound -Protoc
 اگر پورت ۳۰۰۰ اشغال است، آن را با متغیر محیطی عوض کنید:
 
 ```powershell
-C:\tools\nssm\nssm.exe set HamadanTasks AppEnvironmentExtra NODE_ENV=production PORT=8080
+C:\tools\nssm\nssm.exe set Barmak AppEnvironmentExtra NODE_ENV=production PORT=8080
 ```
 
 ## ۷. پشتیبان گیری خودکار PostgreSQL
@@ -196,44 +196,44 @@ C:\tools\nssm\nssm.exe set HamadanTasks AppEnvironmentExtra NODE_ENV=production 
 
 ```powershell
 $ErrorActionPreference = "Stop"
-$backupDir = "C:\backups\hamadan-tasks"
+$backupDir = "C:\backups\barmak"
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 $stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"
-$file = Join-Path $backupDir "todoapp_$stamp.sql"
+$file = Join-Path $backupDir "barmak_$stamp.sql"
 $env:PGPASSWORD = "RAMZ-E-GHOVI"
-& "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U todoapp -h localhost -d todoapp -F c -f $file
+& "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U barmak -h localhost -d barmak -F c -f $file
 Remove-Item Env:\PGPASSWORD
-Get-ChildItem $backupDir -Filter "todoapp_*.sql" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item
+Get-ChildItem $backupDir -Filter "barmak_*.sql" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item
 ```
 
 ثبت زمان بندی روزانه با Task Scheduler (ساعت ۲ بامداد):
 
 ```powershell
-schtasks /Create /TN "HamadanTasks Backup" /SC DAILY /ST 02:00 /RL HIGHEST /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\apps\hamadan-tasks\scripts\backup-db.ps1"
+schtasks /Create /TN "Barmak Backup" /SC DAILY /ST 02:00 /RL HIGHEST /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\apps\barmak\scripts\backup-db.ps1"
 ```
 
 پوشه `uploads` را هم در همان زمان بندی یا با یک Task جداگانه کپی کنید، چون پیوست ها در پایگاه داده نیستند:
 
 ```powershell
-robocopy C:\apps\hamadan-tasks\uploads C:\backups\hamadan-tasks\uploads /MIR
+robocopy C:\apps\barmak\uploads C:\backups\barmak\uploads /MIR
 ```
 
 آزمون بازیابی روی پایگاه داده آزمایشی:
 
 ```powershell
-& "C:\Program Files\PostgreSQL\16\bin\pg_restore.exe" -U todoapp -h localhost -d todoapp_restore -c C:\backups\hamadan-tasks\todoapp_2026-01-01_02-00.sql
+& "C:\Program Files\PostgreSQL\16\bin\pg_restore.exe" -U barmak -h localhost -d barmak_restore -c C:\backups\barmak\barmak_2026-01-01_02-00.sql
 ```
 
 ## ۸. به روز رسانی نسخه
 
 ```powershell
-Stop-Service HamadanTasks
-cd C:\apps\hamadan-tasks
+Stop-Service Barmak
+cd C:\apps\barmak
 git pull
 npm ci
 npx prisma migrate deploy
 npm run build
-Start-Service HamadanTasks
+Start-Service Barmak
 ```
 
 پیش از هر به روز رسانی یک پشتیبان دستی بگیرید.

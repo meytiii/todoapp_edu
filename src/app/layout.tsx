@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "سامانه مدیریت کارها و وظایف سازمانی",
+  title: "برمک | برنامه ریزی و مدیریت کارها",
   description: "اداره کل آموزش و پرورش استان همدان",
 };
 
