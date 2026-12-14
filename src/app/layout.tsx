@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "برمک | برنامه ریزی و مدیریت کارها",
   description: "اداره کل آموزش و پرورش استان همدان",
+  icons: { icon: "/images/favicon.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
