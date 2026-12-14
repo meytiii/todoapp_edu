@@ -221,11 +221,11 @@ export function AppShell({
 
 export function BrandMark({ logoSrc }: { logoSrc: string | null }) {
   if (logoSrc) {
-    return <LogoMark src={logoSrc} className="h-14 w-14 text-gold" />;
+    return <LogoMark src={logoSrc} className="h-24 w-24 text-gold sm:h-28 sm:w-28" />;
   }
   return (
-    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[8px] border border-gold bg-surface text-[24px] font-bold text-gold">
-      <Shield size={26} strokeWidth={1.6} />
+    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-[8px] border border-gold bg-surface text-[24px] font-bold text-gold sm:h-28 sm:w-28">
+      <Shield size={42} strokeWidth={1.5} aria-hidden="true" />
     </div>
   );
 }
