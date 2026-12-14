@@ -7,6 +7,7 @@ import {
   updateUserAction,
 } from "@/actions/admin";
 import { ActionForm, ConfirmButton } from "@/components/action-form";
+import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 import type { Role } from "@prisma/client";
 
@@ -28,18 +29,21 @@ function SectionOptions({
   idPrefix: string;
 }) {
   return (
-    <select id={idPrefix} name="sectionId" className={input} defaultValue={selected ?? ""}>
-      <option value="">بدون بخش</option>
-      {departments.map((department) => (
-        <optgroup key={department.id} label={department.name}>
-          {department.sections.map((section) => (
-            <option key={section.id} value={section.id}>
-              {section.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    <Select
+      id={idPrefix}
+      name="sectionId"
+      defaultValue={selected ?? ""}
+      options={[
+        { value: "", label: "بدون بخش" },
+        ...departments.flatMap((department) =>
+          department.sections.map((section) => ({
+            value: section.id,
+            label: section.name,
+            description: department.name,
+          })),
+        ),
+      ]}
+    />
   );
 }
 
@@ -83,26 +87,20 @@ export default async function UsersPage() {
               <label className={label} htmlFor="new-role">
                 نقش <span className="text-gold">*</span>
               </label>
-              <select id="new-role" name="role" className={input} required defaultValue="SPECIALIST">
-                {ROLE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <Select id="new-role" name="role" defaultValue="SPECIALIST" options={ROLE_OPTIONS} />
             </div>
             <div>
               <label className={label} htmlFor="new-department">
                 اداره <span className="text-gold">*</span>
               </label>
-              <select id="new-department" name="departmentId" className={input} required defaultValue="">
-                <option value="">انتخاب اداره</option>
-                {departments.map((department) => (
-                  <option key={department.id} value={department.id}>
-                    {department.name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                id="new-department"
+                name="departmentId"
+                options={[
+                  { value: "", label: "انتخاب اداره" },
+                  ...departments.map((department) => ({ value: department.id, label: department.name })),
+                ]}
+              />
             </div>
             <div>
               <label className={label} htmlFor="new-section">
@@ -178,37 +176,29 @@ export default async function UsersPage() {
                               <label className={label} htmlFor={`role-${user.id}`}>
                                 نقش
                               </label>
-                              <select
+                              <Select
                                 id={`role-${user.id}`}
                                 name="role"
                                 defaultValue={user.role}
-                                className={input}
-                              >
-                                {ROLE_OPTIONS.map((option) => (
-                                  <option key={option.value} value={option.value}>
-                                    {option.label}
-                                  </option>
-                                ))}
-                              </select>
+                                options={ROLE_OPTIONS}
+                              />
                             </div>
                             <div>
                               <label className={label} htmlFor={`department-${user.id}`}>
                                 اداره
                               </label>
-                              <select
+                              <Select
                                 id={`department-${user.id}`}
                                 name="departmentId"
                                 defaultValue={user.departmentId ?? ""}
-                                className={input}
-                                required
-                              >
-                                <option value="">انتخاب اداره</option>
-                                {departments.map((department) => (
-                                  <option key={department.id} value={department.id}>
-                                    {department.name}
-                                  </option>
-                                ))}
-                              </select>
+                                options={[
+                                  { value: "", label: "انتخاب اداره" },
+                                  ...departments.map((department) => ({
+                                    value: department.id,
+                                    label: department.name,
+                                  })),
+                                ]}
+                              />
                             </div>
                           </div>
                           <div>

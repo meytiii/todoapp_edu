@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { AssigneePicker } from "@/components/assignee-picker";
 import type { PickerPerson } from "@/lib/roles";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
+import { Select } from "@/components/select";
 import { input, label } from "@/components/ui";
 import { PRIORITY_OPTIONS } from "@/lib/tasks-shared";
 
@@ -71,16 +72,16 @@ export function TaskForm({
             نوع کار
           </label>
           {canPickType ? (
-            <select
+            <Select
               id="type"
               name="type"
-              className={input}
               value={type}
-              onChange={(event) => setType(event.target.value as TaskType)}
-            >
-              <option value="SOLO">شخصی</option>
-              <option value="GROUP">گروهی</option>
-            </select>
+              onChange={(next) => setType(next as TaskType)}
+              options={[
+                { value: "SOLO", label: "شخصی" },
+                { value: "GROUP", label: "گروهی" },
+              ]}
+            />
           ) : (
             <>
               <input type="hidden" name="type" value={type} />
@@ -95,13 +96,7 @@ export function TaskForm({
           <label className={label} htmlFor="priority">
             اولویت
           </label>
-          <select id="priority" name="priority" defaultValue={defaults?.priority ?? "MEDIUM"} className={input}>
-            {PRIORITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <Select id="priority" name="priority" defaultValue={defaults?.priority ?? "MEDIUM"} options={PRIORITY_OPTIONS} />
         </div>
 
         <div>
@@ -121,14 +116,15 @@ export function TaskForm({
             <label className={label} htmlFor="sectionId">
               بخش
             </label>
-            <select id="sectionId" name="sectionId" defaultValue={defaults?.sectionId ?? ""} className={input}>
-              <option value="">بدون بخش مشخص</option>
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="sectionId"
+              name="sectionId"
+              defaultValue={defaults?.sectionId ?? ""}
+              options={[
+                { value: "", label: "بدون بخش مشخص" },
+                ...sections.map((section) => ({ value: section.id, label: section.name })),
+              ]}
+            />
           </div>
         ) : null}
 

@@ -6,6 +6,7 @@ import { createScheduleAction } from "@/actions/schedules";
 import { ActionForm } from "@/components/action-form";
 import { AssigneePicker } from "@/components/assignee-picker";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
+import { Select } from "@/components/select";
 import { input, label } from "@/components/ui";
 import { PRIORITY_OPTIONS } from "@/lib/tasks-shared";
 import { RECURRENCE_OPTIONS } from "@/lib/schedules-shared";
@@ -47,16 +48,16 @@ export function ScheduleForm({
             نوع کار
           </label>
           {canPickType ? (
-            <select
+            <Select
               id="type"
               name="type"
-              className={input}
               value={type}
-              onChange={(event) => setType(event.target.value as TaskType)}
-            >
-              <option value="GROUP">گروهی</option>
-              <option value="SOLO">شخصی</option>
-            </select>
+              onChange={(next) => setType(next as TaskType)}
+              options={[
+                { value: "GROUP", label: "گروهی" },
+                { value: "SOLO", label: "شخصی" },
+              ]}
+            />
           ) : (
             <>
               <input type="hidden" name="type" value="SOLO" />
@@ -69,32 +70,20 @@ export function ScheduleForm({
           <label className={label} htmlFor="priority">
             اولویت
           </label>
-          <select id="priority" name="priority" defaultValue="MEDIUM" className={input}>
-            {PRIORITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <Select id="priority" name="priority" defaultValue="MEDIUM" options={PRIORITY_OPTIONS} />
         </div>
 
         <div>
           <label className={label} htmlFor="recurrence">
             دوره تکرار
           </label>
-          <select
+          <Select
             id="recurrence"
             name="recurrence"
-            className={input}
             value={recurrence}
-            onChange={(event) => setRecurrence(event.target.value as Recurrence)}
-          >
-            {RECURRENCE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={(next) => setRecurrence(next as Recurrence)}
+            options={RECURRENCE_OPTIONS}
+          />
         </div>
 
         <div>
@@ -142,14 +131,14 @@ export function ScheduleForm({
             <label className={label} htmlFor="sectionId">
               بخش
             </label>
-            <select id="sectionId" name="sectionId" className={input}>
-              <option value="">بدون بخش مشخص</option>
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="sectionId"
+              name="sectionId"
+              options={[
+                { value: "", label: "بدون بخش مشخص" },
+                ...sections.map((section) => ({ value: section.id, label: section.name })),
+              ]}
+            />
           </div>
         ) : null}
 

@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
 import { createSectionAction, toggleSectionAction, updateSectionAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
+import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 
 export const metadata = { title: "بخش ها | مدیر سیستم" };
@@ -38,14 +39,14 @@ export default async function SectionsPage() {
               <label className={label} htmlFor="section-department">
                 اداره <span className="text-gold">*</span>
               </label>
-              <select id="section-department" name="departmentId" className={input} required>
-                <option value="">انتخاب اداره</option>
-                {departments.map((department) => (
-                  <option key={department.id} value={department.id}>
-                    {department.name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                id="section-department"
+                name="departmentId"
+                options={[
+                  { value: "", label: "انتخاب اداره" },
+                  ...departments.map((department) => ({ value: department.id, label: department.name })),
+                ]}
+              />
             </div>
           </div>
         </ActionForm>
@@ -103,19 +104,15 @@ export default async function SectionsPage() {
                             <label className={label} htmlFor={`section-department-${section.id}`}>
                               اداره
                             </label>
-                            <select
+                            <Select
                               id={`section-department-${section.id}`}
                               name="departmentId"
                               defaultValue={section.departmentId}
-                              className={input}
-                              required
-                            >
-                              {departments.map((department) => (
-                                <option key={department.id} value={department.id}>
-                                  {department.name}
-                                </option>
-                              ))}
-                            </select>
+                              options={departments.map((department) => ({
+                                value: department.id,
+                                label: department.name,
+                              }))}
+                            />
                           </div>
                         </div>
                       </ActionForm>

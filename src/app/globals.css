@@ -108,11 +108,26 @@ body {
   animation: overdue-blink 1.6s ease-in-out infinite;
 }
 
+/* src/components/select.tsx — the portalled listbox opens from the trigger. */
+@keyframes select-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.select-panel {
+  animation: select-panel-in 140ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overdue-alarm {
     animation: none;
   }
   .overdue-badge {
+    animation: none;
+  }
+  .select-panel {
     animation: none;
   }
 }

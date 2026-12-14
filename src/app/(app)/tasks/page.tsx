@@ -9,6 +9,7 @@ import { isOverdue, taskInclude } from "@/lib/tasks";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tasks-shared";
 import { today } from "@/lib/jalali";
 import { TaskCard } from "@/components/task-card";
+import { Select } from "@/components/select";
 import { EmptyState, PageHeader, btn, input, label } from "@/components/ui";
 
 export const metadata = { title: "کارها" };
@@ -107,40 +108,37 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <label className={label} htmlFor="status">
               وضعیت
             </label>
-            <select id="status" name="status" defaultValue={status ?? ""} className={input}>
-              <option value="">همه</option>
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="status"
+              name="status"
+              defaultValue={status ?? ""}
+              options={[{ value: "", label: "همه" }, ...STATUS_OPTIONS]}
+            />
           </div>
           <div>
             <label className={label} htmlFor="priority">
               اولویت
             </label>
-            <select id="priority" name="priority" defaultValue={priority ?? ""} className={input}>
-              <option value="">همه</option>
-              {PRIORITY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="priority"
+              name="priority"
+              defaultValue={priority ?? ""}
+              options={[{ value: "", label: "همه" }, ...PRIORITY_OPTIONS]}
+            />
           </div>
           <div>
             <label className={label} htmlFor="section">
               بخش
             </label>
-            <select id="section" name="section" defaultValue={sectionId} className={input}>
-              <option value="">همه</option>
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="section"
+              name="section"
+              defaultValue={sectionId}
+              options={[
+                { value: "", label: "همه" },
+                ...sections.map((section) => ({ value: section.id, label: section.name })),
+              ]}
+            />
           </div>
           <div>
             <label className={label} htmlFor="q">
