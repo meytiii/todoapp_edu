@@ -92,23 +92,24 @@ export default async function UsersPage() {
             </div>
             <div>
               <label className={label} htmlFor="new-department">
-                اداره <span className="text-gold">*</span>
+                اداره
               </label>
               <Select
                 id="new-department"
                 name="departmentId"
                 options={[
-                  { value: "", label: "انتخاب اداره" },
+                  { value: "", label: "بدون اداره" },
                   ...departments.map((department) => ({ value: department.id, label: department.name })),
                 ]}
               />
+              <p className="mt-1 text-[12px] text-text/50">برای کارشناس الزامی است؛ برای رئیس اداره می تواند در صفحه ادارات تعیین شود.</p>
             </div>
             <div>
               <label className={label} htmlFor="new-section">
                 بخش
               </label>
               <SectionOptions departments={departments} idPrefix="new-section" />
-              <p className="mt-1 text-[12px] text-text/50">برای کارشناس و کارشناس مسئول الزامی است.</p>
+              <p className="mt-1 text-[12px] text-text/50">برای کارشناس الزامی است؛ برای کارشناس مسئول می تواند در صفحه بخش ها تعیین شود.</p>
             </div>
           </div>
         </ActionForm>
@@ -191,7 +192,7 @@ export default async function UsersPage() {
                                 name="departmentId"
                                 defaultValue={user.departmentId ?? ""}
                                 options={[
-                                  { value: "", label: "انتخاب اداره" },
+                                  { value: "", label: "بدون اداره" },
                                   ...departments.map((department) => ({
                                     value: department.id,
                                     label: department.name,

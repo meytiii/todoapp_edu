@@ -32,29 +32,19 @@ async function assignDepartmentHead(
   headUserId: string,
 ) {
   const candidate = await tx.user.findUnique({ where: { id: headUserId } });
-  if (!candidate || !candidate.isActive || candidate.role === "SUPERUSER") {
-    throw new ActionValidationError("کاربر انتخاب شده برای ریاست اداره معتبر نیست.");
+  if (!candidate || !candidate.isActive || candidate.role !== "DEPARTMENT_HEAD") {
+    throw new ActionValidationError("فقط کاربر با نقش رئیس اداره قابل انتخاب است.");
   }
 
-  const existingHeads = await tx.user.findMany({
+  // Unassign any previous head from this department while preserving their role.
+  await tx.user.updateMany({
     where: { departmentId, role: "DEPARTMENT_HEAD", id: { not: headUserId } },
-    select: { id: true },
+    data: { departmentId: null, sectionId: null },
   });
-  if (existingHeads.length > 0) {
-    const fallbackSection = await tx.section.findFirst({
-      where: { departmentId, isActive: true },
-      orderBy: { createdAt: "asc" },
-      select: { id: true },
-    });
-    await tx.user.updateMany({
-      where: { id: { in: existingHeads.map((u) => u.id) } },
-      data: { role: "SPECIALIST", sectionId: fallbackSection?.id ?? null },
-    });
-  }
 
   await tx.user.update({
     where: { id: headUserId },
-    data: { role: "DEPARTMENT_HEAD", departmentId, sectionId: null },
+    data: { departmentId, sectionId: null },
   });
 }
 
@@ -65,18 +55,19 @@ async function assignSectionHead(
   headUserId: string,
 ) {
   const candidate = await tx.user.findUnique({ where: { id: headUserId } });
-  if (!candidate || !candidate.isActive || candidate.role === "SUPERUSER") {
-    throw new ActionValidationError("کاربر انتخاب شده برای کارشناس مسئول معتبر نیست.");
+  if (!candidate || !candidate.isActive || candidate.role !== "SECTION_HEAD") {
+    throw new ActionValidationError("فقط کاربر با نقش کارشناس مسئول قابل انتخاب است.");
   }
 
+  // Unassign any previous section head from this section while preserving their role.
   await tx.user.updateMany({
     where: { sectionId, role: "SECTION_HEAD", id: { not: headUserId } },
-    data: { role: "SPECIALIST" },
+    data: { sectionId: null },
   });
 
   await tx.user.update({
     where: { id: headUserId },
-    data: { role: "SECTION_HEAD", departmentId, sectionId },
+    data: { departmentId, sectionId },
   });
 }
 
@@ -233,11 +224,11 @@ function parseRole(value: string): Role | null {
 
 async function checkUniqueHeadRole(
   role: Role,
-  departmentId: string,
-  sectionId: string,
+  departmentId: string | null,
+  sectionId: string | null,
   excludeUserId?: string,
 ): Promise<string | null> {
-  if (role === "DEPARTMENT_HEAD") {
+  if (role === "DEPARTMENT_HEAD" && departmentId) {
     const existing = await prisma.user.findFirst({
       where: {
         departmentId,
@@ -276,23 +267,22 @@ export async function createUserAction(
   const personnelCode = toEn(text(formData, "personnelCode"));
   const fullName = text(formData, "fullName");
   const role = parseRole(text(formData, "role"));
-  const departmentId = text(formData, "departmentId");
-  const sectionId = text(formData, "sectionId");
+  let departmentId = text(formData, "departmentId") || null;
+  const sectionId = text(formData, "sectionId") || null;
 
   if (!personnelCode || !fullName) return { error: "کد پرسنلی و نام و نام خانوادگی الزامی است." };
   if (!/^[0-9]{3,20}$/.test(personnelCode)) return { error: "کد پرسنلی باید فقط شامل رقم باشد." };
   if (!role) return { error: "نقش کاربر را انتخاب کنید." };
-  if (!departmentId) return { error: "اداره کاربر را انتخاب کنید." };
+  if (role === "SPECIALIST" && !departmentId) return { error: "اداره کارشناس را انتخاب کنید." };
   if (role === "SPECIALIST" && !sectionId) return { error: "برای کارشناس، انتخاب بخش الزامی است." };
-  if (role === "SECTION_HEAD" && !sectionId) {
-    return { error: "برای کارشناس مسئول، انتخاب بخش الزامی است." };
-  }
 
-  if (sectionId) {
+  if (role !== "DEPARTMENT_HEAD" && sectionId) {
     const section = await prisma.section.findUnique({ where: { id: sectionId } });
-    if (!section || section.departmentId !== departmentId) {
+    if (!section) return { error: "بخش انتخاب شده معتبر نیست." };
+    if (departmentId && section.departmentId !== departmentId) {
       return { error: "بخش انتخاب شده متعلق به این اداره نیست." };
     }
+    departmentId = section.departmentId;
   }
 
   const headConflict = await checkUniqueHeadRole(role, departmentId, sectionId);
@@ -305,7 +295,7 @@ export async function createUserAction(
         fullName,
         role,
         departmentId,
-        sectionId: role === "DEPARTMENT_HEAD" ? null : sectionId,
+        sectionId: sectionId || null,
         passwordHash: await hashPassword(DEFAULT_PASSWORD),
       },
     });
@@ -327,27 +317,31 @@ export async function updateUserAction(
   const id = text(formData, "id");
   const fullName = text(formData, "fullName");
   const role = parseRole(text(formData, "role"));
-  const departmentId = text(formData, "departmentId");
-  const sectionId = text(formData, "sectionId");
+  let departmentId = text(formData, "departmentId") || null;
+  const sectionId = text(formData, "sectionId") || null;
   const isActive = text(formData, "isActive") === "on";
   // Passwords are never trimmed: spaces are legitimate characters in them.
   const newPassword = String(formData.get("newPassword") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!id || !fullName) return { error: "نام و نام خانوادگی الزامی است." };
-  if (!role || !departmentId) return { error: "نقش و اداره را انتخاب کنید." };
-  if (role !== "DEPARTMENT_HEAD" && !sectionId) return { error: "بخش را انتخاب کنید." };
+  if (!role) return { error: "نقش را انتخاب کنید." };
+  if (role === "SPECIALIST" && (!departmentId || !sectionId)) {
+    return { error: "برای کارشناس، انتخاب اداره و بخش الزامی است." };
+  }
   if (id === admin.id && !isActive) return { error: "غیرفعال کردن حساب خودتان مجاز نیست." };
   if (newPassword) {
     if (newPassword.length < 6) return { error: "رمز عبور جدید باید حداقل ۶ کاراکتر باشد." };
     if (newPassword !== confirmPassword) return { error: "تکرار رمز عبور جدید مطابقت ندارد." };
   }
 
-  if (sectionId) {
+  if (role !== "DEPARTMENT_HEAD" && sectionId) {
     const section = await prisma.section.findUnique({ where: { id: sectionId } });
-    if (!section || section.departmentId !== departmentId) {
+    if (!section) return { error: "بخش انتخاب شده معتبر نیست." };
+    if (departmentId && section.departmentId !== departmentId) {
       return { error: "بخش انتخاب شده متعلق به این اداره نیست." };
     }
+    departmentId = section.departmentId;
   }
 
   if (isActive) {
@@ -361,7 +355,7 @@ export async function updateUserAction(
       fullName,
       role,
       departmentId,
-      sectionId: role === "DEPARTMENT_HEAD" ? null : sectionId,
+      sectionId: sectionId || null,
       isActive,
       ...(newPassword ? { passwordHash: await hashPassword(newPassword) } : {}),
     },

@@ -20,14 +20,14 @@ export default async function OversightPage() {
   const soloTasks = await prisma.task.findMany({
     where: {
       type: "SOLO",
-      departmentId: actor.departmentId ?? undefined,
+      departmentId: actor.departmentId ?? "__none__",
       ...(isSectionHead
         ? {
             OR: [
-              { creator: { role: "SPECIALIST", sectionId: actor.sectionId ?? undefined } },
+              { creator: { role: "SPECIALIST", sectionId: actor.sectionId ?? "__none__" } },
               {
                 assignees: {
-                  some: { user: { role: "SPECIALIST", sectionId: actor.sectionId ?? undefined } },
+                  some: { user: { role: "SPECIALIST", sectionId: actor.sectionId ?? "__none__" } },
                 },
               },
             ],
@@ -44,7 +44,7 @@ export default async function OversightPage() {
 
   const groupStats = await prisma.task.groupBy({
     by: ["status"],
-    where: { departmentId: actor.departmentId ?? undefined, type: "GROUP" },
+    where: { departmentId: actor.departmentId ?? "__none__", type: "GROUP" },
     _count: { _all: true },
   });
   const groupTotal = groupStats.reduce((sum, row) => sum + row._count._all, 0);

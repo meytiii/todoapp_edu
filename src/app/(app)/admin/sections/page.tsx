@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
-import { ROLE_LABELS } from "@/lib/roles";
 import { createSectionAction, toggleSectionAction, updateSectionAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
 import { EditDialog } from "@/components/edit-dialog";
@@ -27,7 +26,7 @@ export default async function SectionsPage() {
     }),
     prisma.department.findMany({ orderBy: { name: "asc" } }),
     prisma.user.findMany({
-      where: { isActive: true, role: { not: "SUPERUSER" } },
+      where: { isActive: true, role: "SECTION_HEAD" },
       include: {
         department: { select: { name: true } },
         section: { select: { name: true } },
@@ -39,10 +38,12 @@ export default async function SectionsPage() {
   const userOptions = users.map((user) => ({
     value: user.id,
     label: user.fullName,
-    description: [ROLE_LABELS[user.role], user.department?.name, user.section?.name]
-      .filter(Boolean)
-      .join(" · "),
+    description: user.section
+      ? `بخش فعلی: ${user.section.name}${user.department ? ` (${user.department.name})` : ""}`
+      : "بدون بخش",
   }));
+  const emptyHeadMessage =
+    users.length === 0 ? "کاربری با نقش کارشناس مسئول ثبت نشده است." : "موردی یافت نشد.";
 
   return (
     <div>
@@ -83,6 +84,7 @@ export default async function SectionsPage() {
                 name="headUserId"
                 searchable
                 searchPlaceholder="جستجوی نام کارشناس مسئول..."
+                emptyMessage={emptyHeadMessage}
                 placeholder="انتخاب کارشناس مسئول"
                 options={[
                   { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
@@ -168,7 +170,8 @@ export default async function SectionsPage() {
                               name="headUserId"
                               defaultValue={currentHead?.id ?? ""}
                               searchable
-                              searchPlaceholder="جستجوی نام کاربر..."
+                              searchPlaceholder="جستجوی نام کارشناس مسئول..."
+                              emptyMessage={emptyHeadMessage}
                               placeholder="انتخاب کارشناس مسئول"
                               options={
                                 currentHead

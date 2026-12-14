@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
-import { ROLE_LABELS } from "@/lib/roles";
 import { createDepartmentAction, toggleDepartmentAction, updateDepartmentAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
 import { EditDialog } from "@/components/edit-dialog";
@@ -25,7 +24,7 @@ export default async function DepartmentsPage() {
       },
     }),
     prisma.user.findMany({
-      where: { isActive: true, role: { not: "SUPERUSER" } },
+      where: { isActive: true, role: "DEPARTMENT_HEAD" },
       include: { department: { select: { name: true } } },
       orderBy: { fullName: "asc" },
     }),
@@ -34,10 +33,10 @@ export default async function DepartmentsPage() {
   const userOptions = users.map((user) => ({
     value: user.id,
     label: user.fullName,
-    description: user.department
-      ? `${ROLE_LABELS[user.role]} · ${user.department.name}`
-      : ROLE_LABELS[user.role],
+    description: user.department ? `اداره فعلی: ${user.department.name}` : "بدون اداره",
   }));
+  const emptyHeadMessage =
+    users.length === 0 ? "کاربری با نقش رئیس اداره ثبت نشده است." : "موردی یافت نشد.";
 
   return (
     <div>
@@ -71,6 +70,7 @@ export default async function DepartmentsPage() {
                 name="headUserId"
                 searchable
                 searchPlaceholder="جستجوی نام رئیس اداره..."
+                emptyMessage={emptyHeadMessage}
                 placeholder="انتخاب رئیس اداره"
                 options={[
                   { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
@@ -154,7 +154,8 @@ export default async function DepartmentsPage() {
                               name="headUserId"
                               defaultValue={currentHead?.id ?? ""}
                               searchable
-                              searchPlaceholder="جستجوی نام کاربر..."
+                              searchPlaceholder="جستجوی نام رئیس اداره..."
+                              emptyMessage={emptyHeadMessage}
                               placeholder="انتخاب رئیس اداره"
                               options={
                                 currentHead
