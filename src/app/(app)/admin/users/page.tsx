@@ -7,6 +7,7 @@ import {
   updateUserAction,
 } from "@/actions/admin";
 import { ActionForm, ConfirmButton } from "@/components/action-form";
+import { EditDialog } from "@/components/edit-dialog";
 import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 import type { Role } from "@prisma/client";
@@ -153,9 +154,7 @@ export default async function UsersPage() {
                     </form>
                   ) : null}
                   {user.role !== "SUPERUSER" ? (
-                  <details className="inline-block">
-                    <summary className={`${btn.small} cursor-pointer list-none`}>ویرایش</summary>
-                    <div className="absolute left-0 z-10 mt-2 w-[440px] rounded-[8px] border border-line bg-surface p-4 shadow-sm">
+                    <EditDialog title={`ویرایش ${user.fullName}`}>
                       <ActionForm action={updateUserAction} submitLabel="ذخیره تغییرات">
                         <input type="hidden" name="id" value={user.id} />
                         <div className="space-y-3">
@@ -217,8 +216,7 @@ export default async function UsersPage() {
                           </label>
                         </div>
                       </ActionForm>
-                    </div>
-                  </details>
+                    </EditDialog>
                   ) : null}
                 </div>
               </td>

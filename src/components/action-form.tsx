@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import type { ActionFn } from "@/lib/types";
 import { btn } from "@/components/ui";
+import { DialogCloseContext } from "@/components/edit-dialog";
 
 export function ActionForm({
   action,
@@ -21,6 +22,12 @@ export function ActionForm({
   footer?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const closeDialog = useContext(DialogCloseContext);
+
+  // Inside an EditDialog: a saved row closes the modal, the table shows the change.
+  useEffect(() => {
+    if (state.success) closeDialog?.();
+  }, [state.success, closeDialog]);
 
   return (
     // noValidate: browser bubbles are English; every field is validated on the server with Persian messages.

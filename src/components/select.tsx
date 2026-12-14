@@ -18,10 +18,10 @@ const triggerClass =
 /**
  * RTL listbox replacing the native <select> everywhere in the app.
  *
- * The panel is portalled to <body> with fixed positioning: most of these fields
- * sit inside `overflow-x-auto` table wrappers and `<details>` popovers, which
- * would clip an absolutely positioned list. The value is submitted through a
- * hidden input, so server actions and GET filter forms still read it by name.
+ * The panel is portalled to <body> with fixed positioning so the `overflow-x-auto`
+ * table wrappers cannot clip it and it can sit above the edit modal's overlay.
+ * The value is submitted through a hidden input, so server actions and GET filter
+ * forms still read it by name.
  *
  * Uncontrolled by default (defaultValue); pass `value` + `onChange` to drive it.
  */

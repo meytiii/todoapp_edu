@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
 import { createSectionAction, toggleSectionAction, updateSectionAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
+import { EditDialog } from "@/components/edit-dialog";
 import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 
@@ -82,42 +83,39 @@ export default async function SectionsPage() {
                       {section.isActive ? "غیرفعال کردن" : "فعال کردن"}
                     </button>
                   </form>
-                  <details className="inline-block">
-                    <summary className={`${btn.small} cursor-pointer list-none`}>ویرایش</summary>
-                    <div className="absolute left-0 z-10 mt-2 w-[380px] rounded-[8px] border border-line bg-surface p-4 shadow-sm">
-                      <ActionForm action={updateSectionAction} submitLabel="ذخیره تغییرات">
-                        <input type="hidden" name="id" value={section.id} />
-                        <div className="space-y-3">
-                          <div>
-                            <label className={label} htmlFor={`section-name-${section.id}`}>
-                              نام بخش
-                            </label>
-                            <input
-                              id={`section-name-${section.id}`}
-                              name="name"
-                              defaultValue={section.name}
-                              className={input}
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className={label} htmlFor={`section-department-${section.id}`}>
-                              اداره
-                            </label>
-                            <Select
-                              id={`section-department-${section.id}`}
-                              name="departmentId"
-                              defaultValue={section.departmentId}
-                              options={departments.map((department) => ({
-                                value: department.id,
-                                label: department.name,
-                              }))}
-                            />
-                          </div>
+                  <EditDialog title={`ویرایش ${section.name}`}>
+                    <ActionForm action={updateSectionAction} submitLabel="ذخیره تغییرات">
+                      <input type="hidden" name="id" value={section.id} />
+                      <div className="space-y-3">
+                        <div>
+                          <label className={label} htmlFor={`section-name-${section.id}`}>
+                            نام بخش
+                          </label>
+                          <input
+                            id={`section-name-${section.id}`}
+                            name="name"
+                            defaultValue={section.name}
+                            className={input}
+                            required
+                          />
                         </div>
-                      </ActionForm>
-                    </div>
-                  </details>
+                        <div>
+                          <label className={label} htmlFor={`section-department-${section.id}`}>
+                            اداره
+                          </label>
+                          <Select
+                            id={`section-department-${section.id}`}
+                            name="departmentId"
+                            defaultValue={section.departmentId}
+                            options={departments.map((department) => ({
+                              value: department.id,
+                              label: department.name,
+                            }))}
+                          />
+                        </div>
+                      </div>
+                    </ActionForm>
+                  </EditDialog>
                 </div>
               </td>
             </tr>
