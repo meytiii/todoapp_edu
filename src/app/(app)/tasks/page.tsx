@@ -46,8 +46,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (query) {
     filters.push({
       OR: [
-        { title: { contains: query, mode: "insensitive" } },
-        { description: { contains: query, mode: "insensitive" } },
+        { title: { contains: query } },
+        { description: { contains: query } },
       ],
     });
   }

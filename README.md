@@ -5,7 +5,7 @@
 ## پشته فنی
 
 - Next.js (App Router) + TypeScript strict + Tailwind CSS 4
-- Prisma ORM + PostgreSQL (نصب بومی روی Windows Server، بدون Docker)
+- Prisma ORM + SQLite (فایل محلی روی Windows Server، بدون نیاز به سرور پایگاه داده جداگانه)
 - احراز هویت محلی با کد پرسنلی، کوکی امضا شده HttpOnly و bcrypt
 - تقویم شمسی محلی، فونت IRANYekan محلی، آیکن های lucide-react (بسته بندی شده، بدون CDN)
 
@@ -14,7 +14,7 @@
 ```bash
 npm install
 copy .env.example .env
-# DATABASE_URL و SESSION_SECRET را در .env تنظیم کنید
+# SESSION_SECRET و در صورت نیاز مسیر DATABASE_URL را در .env تنظیم کنید
 npx prisma migrate deploy
 npm run db:seed
 npm run dev

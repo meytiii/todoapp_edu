@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { parseIsoDate, addDays } from "@/lib/jalali";
 import { validateAssignees } from "@/lib/rbac";
+import { serializeWeekdays } from "@/lib/schedules-shared";
 import type { ActionState } from "@/lib/types";
 
 const PRIORITIES: Priority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
@@ -83,7 +84,7 @@ export async function createScheduleAction(
       type,
       priority,
       recurrence,
-      weekdays: recurrence === "WEEKLY" ? weekdays : [],
+      weekdays: serializeWeekdays(recurrence === "WEEKLY" ? weekdays : []),
       dayOfMonth: recurrence === "MONTHLY" ? dayOfMonthRaw : null,
       startDate,
       // One day before the start so the first occurrence itself is generated.

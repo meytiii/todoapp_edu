@@ -41,5 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local uploads and generated fonts
+# local uploads, sqlite database, and generated fonts
 /uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

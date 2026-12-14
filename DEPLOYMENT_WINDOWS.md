@@ -6,7 +6,6 @@
 
 - Windows Server 2019 یا 2022 (ویندوز ۱۰ و ۱۱ هم برای آزمون مناسب اند)
 - Node.js 20 یا جدیدتر (LTS) — نصب از فایل msi، گزینه Add to PATH
-- PostgreSQL 16 یا جدیدتر — نصب از نصاب رسمی EnterpriseDB
 - دسترسی به پورت ۳۰۰۰ از شبکه داخلی
 
 بررسی نصب:
@@ -14,32 +13,11 @@
 ```powershell
 node -v
 npm -v
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" --version
 ```
 
-## ۱. آماده سازی PostgreSQL
+## ۱. آماده سازی مسیر پایگاه داده SQLite
 
-در نصب PostgreSQL یک رمز برای کاربر `postgres` تعیین می شود. سپس پایگاه داده و کاربر اختصاصی برنامه را بسازید:
-
-```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE USER barmak WITH PASSWORD 'RAMZ-E-GHOVI';"
-```
-
-```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE barmak OWNER todoapp ENCODING 'UTF8';"
-```
-
-بررسی اتصال:
-
-```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U barmak -d barmak -c "select now();"
-```
-
-سرویس PostgreSQL باید روی Automatic باشد:
-
-```powershell
-Get-Service postgresql* | Set-Service -StartupType Automatic
-```
+این سامانه از SQLite استفاده می کند و به نصب سرویس پایگاه داده جداگانه نیاز ندارد. پوشه نگهداری فایل پایگاه داده (یا مسیر پیش فرض `prisma\barmak.db`) باید برای حساب سرویس برنامه قابل نوشتن باشد.
 
 ## ۲. استقرار فایل های برنامه
 
@@ -61,7 +39,7 @@ notepad .env
 
 | کلید | توضیح |
 | --- | --- |
-| `DATABASE_URL` | `postgresql://barmak:RAMZ-E-GHOVI@localhost:5432/todoapp?schema=public` |
+| `DATABASE_URL` | `file:./barmak.db` (نسبت به پوشه `prisma/`، یا مسیر مطلق مانند `file:C:/apps/barmak/data/barmak.db`) |
 | `SESSION_SECRET` | رشته تصادفی حداقل ۳۲ کاراکتری. با دستور زیر بسازید |
 | `UPLOAD_DIR` | مسیر ذخیره پیوست ها، برای نمونه `C:\apps\barmak\uploads` |
 | `COOKIE_SECURE` | تا وقتی TLS راه اندازی نشده `false` بماند. بعد از HTTPS آن را `true` کنید |
@@ -190,21 +168,21 @@ New-NetFirewallRule -DisplayName "Barmak 3000" -Direction Inbound -Protocol TCP 
 C:\tools\nssm\nssm.exe set Barmak AppEnvironmentExtra NODE_ENV=production PORT=8080
 ```
 
-## ۷. پشتیبان گیری خودکار PostgreSQL
+## ۷. پشتیبان گیری خودکار SQLite
 
-فایل `scripts\backup-db.ps1` را بسازید (رمز را از `.env` یا متغیر محیطی بخوانید):
+فایل `scripts\backup-db.ps1` را بسازید (پشتیبان گیری ایمن از فایل SQLite با `sqlite3` یا کپی پس از توقف کوتاه سرویس):
 
 ```powershell
 $ErrorActionPreference = "Stop"
 $backupDir = "C:\backups\barmak"
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 $stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"
-$file = Join-Path $backupDir "barmak_$stamp.sql"
-$env:PGPASSWORD = "RAMZ-E-GHOVI"
-& "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U barmak -h localhost -d barmak -F c -f $file
-Remove-Item Env:\PGPASSWORD
-Get-ChildItem $backupDir -Filter "barmak_*.sql" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item
+$dest = Join-Path $backupDir "barmak_$stamp.db"
+Copy-Item "C:\apps\barmak\prisma\barmak.db" $dest
+Get-ChildItem $backupDir -Filter "barmak_*.db" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item
 ```
+
+نکته: اگر در زمان اوج کار پشتیبان می گیرید، پیش از کپی از دستور `sqlite3.exe barmak.db ".backup ..."` استفاده کنید یا سرویس را برای چند ثانیه متوقف و سپس دوباره شروع کنید تا فایل در حال نوشتن نیمه کاره کپی نشود.
 
 ثبت زمان بندی روزانه با Task Scheduler (ساعت ۲ بامداد):
 
@@ -218,11 +196,7 @@ schtasks /Create /TN "Barmak Backup" /SC DAILY /ST 02:00 /RL HIGHEST /TR "powers
 robocopy C:\apps\barmak\uploads C:\backups\barmak\uploads /MIR
 ```
 
-آزمون بازیابی روی پایگاه داده آزمایشی:
-
-```powershell
-& "C:\Program Files\PostgreSQL\16\bin\pg_restore.exe" -U barmak -h localhost -d barmak_restore -c C:\backups\barmak\barmak_2026-01-01_02-00.sql
-```
+بازیابی: سرویس را متوقف کنید، فایل پشتیبان `.db` را جایگزین فایل پایگاه داده کنید و سرویس را دوباره شروع کنید.
 
 ## ۸. به روز رسانی نسخه
 

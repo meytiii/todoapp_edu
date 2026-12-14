@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { occurrencesBetween } from "@/lib/schedule";
+import { parseWeekdays } from "@/lib/schedules-shared";
 import { today } from "@/lib/jalali";
 import { notify } from "@/lib/notify";
 
@@ -25,7 +26,7 @@ export async function runScheduler() {
     const dates = occurrencesBetween(
       {
         recurrence: schedule.recurrence,
-        weekdays: schedule.weekdays,
+        weekdays: parseWeekdays(schedule.weekdays),
         dayOfMonth: schedule.dayOfMonth,
         startDate: schedule.startDate,
       },
