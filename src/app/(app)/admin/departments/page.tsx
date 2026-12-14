@@ -1,31 +1,55 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
+import { ROLE_LABELS } from "@/lib/roles";
 import { createDepartmentAction, toggleDepartmentAction, updateDepartmentAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
 import { EditDialog } from "@/components/edit-dialog";
+import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 
 export const metadata = { title: "ادارات | مدیر سیستم" };
 
 export default async function DepartmentsPage() {
   await requireRole("SUPERUSER");
-  const departments = await prisma.department.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { sections: true, users: true } } },
-  });
+  const [departments, users] = await Promise.all([
+    prisma.department.findMany({
+      orderBy: { name: "asc" },
+      include: {
+        users: {
+          where: { role: "DEPARTMENT_HEAD", isActive: true },
+          select: { id: true, fullName: true },
+          take: 1,
+        },
+        _count: { select: { sections: true, users: true } },
+      },
+    }),
+    prisma.user.findMany({
+      where: { isActive: true, role: { not: "SUPERUSER" } },
+      include: { department: { select: { name: true } } },
+      orderBy: { fullName: "asc" },
+    }),
+  ]);
+
+  const userOptions = users.map((user) => ({
+    value: user.id,
+    label: user.fullName,
+    description: user.department
+      ? `${ROLE_LABELS[user.role]} · ${user.department.name}`
+      : ROLE_LABELS[user.role],
+  }));
 
   return (
     <div>
       <PageHeader
         title="ادارات"
-        description="هر اداره شامل چند بخش و کاربر است. غیرفعال کردن اداره، دسترسی کاربران آن را می بندد."
+        description="هر اداره شامل چند بخش و کاربر است و توسط یک رئیس اداره مدیریت می شود. غیرفعال کردن اداره، دسترسی کاربران آن را می بندد."
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
         <h2 className="mb-4 text-[14px] font-bold text-text">ثبت اداره جدید</h2>
-        <ActionForm action={createDepartmentAction} submitLabel="ثبت اداره" className="max-w-xl">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <ActionForm action={createDepartmentAction} submitLabel="ثبت اداره" className="max-w-3xl">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className={label} htmlFor="name">
                 نام اداره <span className="text-gold">*</span>
@@ -38,22 +62,43 @@ export default async function DepartmentsPage() {
               </label>
               <input id="subtitle" name="subtitle" className={input} placeholder="اداره کل آموزش و پرورش استان همدان" />
             </div>
+            <div>
+              <label className={label} htmlFor="department-head">
+                رئیس اداره
+              </label>
+              <Select
+                id="department-head"
+                name="headUserId"
+                searchable
+                searchPlaceholder="جستجوی نام رئیس اداره..."
+                placeholder="انتخاب رئیس اداره"
+                options={[
+                  { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
+                  ...userOptions,
+                ]}
+              />
+            </div>
           </div>
         </ActionForm>
       </div>
 
-      <Table head={["نام اداره", "سازمان", "بخش ها", "کاربران", "وضعیت", "عملیات"]}>
+      <Table head={["نام اداره", "سازمان", "رئیس اداره", "بخش ها", "کاربران", "وضعیت", "عملیات"]}>
         {departments.length === 0 ? (
           <tr>
-            <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-text/50">
+            <td colSpan={7} className="px-4 py-10 text-center text-[13px] text-text/50">
               موردی ثبت نشده است.
             </td>
           </tr>
         ) : (
-          departments.map((department) => (
-            <tr key={department.id} className="hover:bg-[#FBF9F5]">
+          departments.map((department) => {
+            const currentHead = department.users[0] ?? null;
+            return (
+              <tr key={department.id} className="hover:bg-[#FBF9F5]">
                 <td className="px-4 py-3 text-[13px] font-medium text-text">{department.name}</td>
                 <td className="px-4 py-3 text-[13px] text-text/60">{department.subtitle ?? "—"}</td>
+                <td className="px-4 py-3 text-[13px] text-text">
+                  {currentHead ? currentHead.fullName : <NeutralBadge>تعیین نشده</NeutralBadge>}
+                </td>
                 <td className="px-4 py-3 text-[13px] text-text">{toFa(department._count.sections)}</td>
                 <td className="px-4 py-3 text-[13px] text-text">{toFa(department._count.users)}</td>
                 <td className="px-4 py-3">
@@ -100,13 +145,32 @@ export default async function DepartmentsPage() {
                               className={input}
                             />
                           </div>
+                          <div>
+                            <label className={label} htmlFor={`head-${department.id}`}>
+                              رئیس اداره
+                            </label>
+                            <Select
+                              id={`head-${department.id}`}
+                              name="headUserId"
+                              defaultValue={currentHead?.id ?? ""}
+                              searchable
+                              searchPlaceholder="جستجوی نام کاربر..."
+                              placeholder="انتخاب رئیس اداره"
+                              options={
+                                currentHead
+                                  ? userOptions
+                                  : [{ value: "", label: "انتخاب نشده" }, ...userOptions]
+                              }
+                            />
+                          </div>
                         </div>
                       </ActionForm>
                     </EditDialog>
                   </div>
                 </td>
-            </tr>
-          ))
+              </tr>
+            );
+          })
         )}
       </Table>
     </div>

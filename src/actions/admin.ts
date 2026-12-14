@@ -10,12 +10,74 @@ import type { ActionState } from "@/lib/types";
 const DEFAULT_PASSWORD = "123456";
 const ASSIGNABLE_ROLES: Role[] = ["DEPARTMENT_HEAD", "SECTION_HEAD", "SPECIALIST"];
 
+class ActionValidationError extends Error {}
+
 async function superuser() {
   return requireRole("SUPERUSER");
 }
 
 function text(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
+}
+
+function revalidateAdmin() {
+  revalidatePath("/admin/departments");
+  revalidatePath("/admin/sections");
+  revalidatePath("/admin/users");
+}
+
+async function assignDepartmentHead(
+  tx: Prisma.TransactionClient,
+  departmentId: string,
+  headUserId: string,
+) {
+  const candidate = await tx.user.findUnique({ where: { id: headUserId } });
+  if (!candidate || !candidate.isActive || candidate.role === "SUPERUSER") {
+    throw new ActionValidationError("کاربر انتخاب شده برای ریاست اداره معتبر نیست.");
+  }
+
+  const existingHeads = await tx.user.findMany({
+    where: { departmentId, role: "DEPARTMENT_HEAD", id: { not: headUserId } },
+    select: { id: true },
+  });
+  if (existingHeads.length > 0) {
+    const fallbackSection = await tx.section.findFirst({
+      where: { departmentId, isActive: true },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+    await tx.user.updateMany({
+      where: { id: { in: existingHeads.map((u) => u.id) } },
+      data: { role: "SPECIALIST", sectionId: fallbackSection?.id ?? null },
+    });
+  }
+
+  await tx.user.update({
+    where: { id: headUserId },
+    data: { role: "DEPARTMENT_HEAD", departmentId, sectionId: null },
+  });
+}
+
+async function assignSectionHead(
+  tx: Prisma.TransactionClient,
+  sectionId: string,
+  departmentId: string,
+  headUserId: string,
+) {
+  const candidate = await tx.user.findUnique({ where: { id: headUserId } });
+  if (!candidate || !candidate.isActive || candidate.role === "SUPERUSER") {
+    throw new ActionValidationError("کاربر انتخاب شده برای کارشناس مسئول معتبر نیست.");
+  }
+
+  await tx.user.updateMany({
+    where: { sectionId, role: "SECTION_HEAD", id: { not: headUserId } },
+    data: { role: "SPECIALIST" },
+  });
+
+  await tx.user.update({
+    where: { id: headUserId },
+    data: { role: "SECTION_HEAD", departmentId, sectionId },
+  });
 }
 
 export async function createDepartmentAction(
@@ -25,17 +87,26 @@ export async function createDepartmentAction(
   await superuser();
   const name = text(formData, "name");
   const subtitle = text(formData, "subtitle");
+  const headUserId = text(formData, "headUserId");
   if (!name) return { error: "نام اداره الزامی است." };
 
   try {
-    await prisma.department.create({ data: { name, subtitle: subtitle || null } });
+    await prisma.$transaction(async (tx) => {
+      const department = await tx.department.create({
+        data: { name, subtitle: subtitle || null },
+      });
+      if (headUserId) {
+        await assignDepartmentHead(tx, department.id, headUserId);
+      }
+    });
   } catch (error) {
+    if (error instanceof ActionValidationError) return { error: error.message };
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "اداره ای با این نام وجود دارد." };
     }
     throw error;
   }
-  revalidatePath("/admin/departments");
+  revalidateAdmin();
   return { success: "اداره ثبت شد." };
 }
 
@@ -46,20 +117,27 @@ export async function updateDepartmentAction(
   await superuser();
   const id = text(formData, "id");
   const name = text(formData, "name");
+  const headUserId = text(formData, "headUserId");
   if (!id || !name) return { error: "نام اداره الزامی است." };
 
   try {
-    await prisma.department.update({
-      where: { id },
-      data: { name, subtitle: text(formData, "subtitle") || null },
+    await prisma.$transaction(async (tx) => {
+      await tx.department.update({
+        where: { id },
+        data: { name, subtitle: text(formData, "subtitle") || null },
+      });
+      if (headUserId) {
+        await assignDepartmentHead(tx, id, headUserId);
+      }
     });
   } catch (error) {
+    if (error instanceof ActionValidationError) return { error: error.message };
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "اداره ای با این نام وجود دارد." };
     }
     throw error;
   }
-  revalidatePath("/admin/departments");
+  revalidateAdmin();
   return { success: "تغییرات ذخیره شد." };
 }
 
@@ -71,7 +149,7 @@ export async function toggleDepartmentAction(formData: FormData) {
     where: { id },
     data: { isActive: !department.isActive },
   });
-  revalidatePath("/admin/departments");
+  revalidateAdmin();
 }
 
 export async function createSectionAction(
@@ -81,17 +159,24 @@ export async function createSectionAction(
   await superuser();
   const name = text(formData, "name");
   const departmentId = text(formData, "departmentId");
+  const headUserId = text(formData, "headUserId");
   if (!name || !departmentId) return { error: "نام بخش و اداره الزامی است." };
 
   try {
-    await prisma.section.create({ data: { name, departmentId } });
+    await prisma.$transaction(async (tx) => {
+      const section = await tx.section.create({ data: { name, departmentId } });
+      if (headUserId) {
+        await assignSectionHead(tx, section.id, departmentId, headUserId);
+      }
+    });
   } catch (error) {
+    if (error instanceof ActionValidationError) return { error: error.message };
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "این بخش در اداره انتخاب شده وجود دارد." };
     }
     throw error;
   }
-  revalidatePath("/admin/sections");
+  revalidateAdmin();
   return { success: "بخش ثبت شد." };
 }
 
@@ -103,17 +188,34 @@ export async function updateSectionAction(
   const id = text(formData, "id");
   const name = text(formData, "name");
   const departmentId = text(formData, "departmentId");
+  const headUserId = text(formData, "headUserId");
   if (!id || !name || !departmentId) return { error: "نام بخش و اداره الزامی است." };
 
   try {
-    await prisma.section.update({ where: { id }, data: { name, departmentId } });
+    await prisma.$transaction(async (tx) => {
+      const previous = await tx.section.findUniqueOrThrow({
+        where: { id },
+        select: { departmentId: true },
+      });
+      await tx.section.update({ where: { id }, data: { name, departmentId } });
+      if (previous.departmentId !== departmentId) {
+        await tx.user.updateMany({
+          where: { sectionId: id },
+          data: { departmentId },
+        });
+      }
+      if (headUserId) {
+        await assignSectionHead(tx, id, departmentId, headUserId);
+      }
+    });
   } catch (error) {
+    if (error instanceof ActionValidationError) return { error: error.message };
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "این بخش در اداره انتخاب شده وجود دارد." };
     }
     throw error;
   }
-  revalidatePath("/admin/sections");
+  revalidateAdmin();
   return { success: "تغییرات ذخیره شد." };
 }
 
@@ -122,11 +224,48 @@ export async function toggleSectionAction(formData: FormData) {
   const id = text(formData, "id");
   const section = await prisma.section.findUniqueOrThrow({ where: { id } });
   await prisma.section.update({ where: { id }, data: { isActive: !section.isActive } });
-  revalidatePath("/admin/sections");
+  revalidateAdmin();
 }
 
 function parseRole(value: string): Role | null {
   return ASSIGNABLE_ROLES.includes(value as Role) ? (value as Role) : null;
+}
+
+async function checkUniqueHeadRole(
+  role: Role,
+  departmentId: string,
+  sectionId: string,
+  excludeUserId?: string,
+): Promise<string | null> {
+  if (role === "DEPARTMENT_HEAD") {
+    const existing = await prisma.user.findFirst({
+      where: {
+        departmentId,
+        role: "DEPARTMENT_HEAD",
+        isActive: true,
+        ...(excludeUserId ? { id: { not: excludeUserId } } : {}),
+      },
+      select: { fullName: true },
+    });
+    if (existing) {
+      return `برای این اداره از قبل رئیس (${existing.fullName}) تعریف شده است. برای تغییر رئیس از صفحه ادارات اقدام کنید.`;
+    }
+  }
+  if (role === "SECTION_HEAD" && sectionId) {
+    const existing = await prisma.user.findFirst({
+      where: {
+        sectionId,
+        role: "SECTION_HEAD",
+        isActive: true,
+        ...(excludeUserId ? { id: { not: excludeUserId } } : {}),
+      },
+      select: { fullName: true },
+    });
+    if (existing) {
+      return `برای این بخش از قبل کارشناس مسئول (${existing.fullName}) تعریف شده است. برای تغییر آن از صفحه بخش ها اقدام کنید.`;
+    }
+  }
+  return null;
 }
 
 export async function createUserAction(
@@ -156,6 +295,9 @@ export async function createUserAction(
     }
   }
 
+  const headConflict = await checkUniqueHeadRole(role, departmentId, sectionId);
+  if (headConflict) return { error: headConflict };
+
   try {
     await prisma.user.create({
       data: {
@@ -173,7 +315,7 @@ export async function createUserAction(
     }
     throw error;
   }
-  revalidatePath("/admin/users");
+  revalidateAdmin();
   return { success: "کاربر ایجاد شد. رمز عبور اولیه ۱۲۳۴۵۶ است." };
 }
 
@@ -208,6 +350,11 @@ export async function updateUserAction(
     }
   }
 
+  if (isActive) {
+    const headConflict = await checkUniqueHeadRole(role, departmentId, sectionId, id);
+    if (headConflict) return { error: headConflict };
+  }
+
   await prisma.user.update({
     where: { id },
     data: {
@@ -219,7 +366,7 @@ export async function updateUserAction(
       ...(newPassword ? { passwordHash: await hashPassword(newPassword) } : {}),
     },
   });
-  revalidatePath("/admin/users");
+  revalidateAdmin();
   return { success: newPassword ? "تغییرات و رمز عبور ذخیره شد." : "تغییرات ذخیره شد." };
 }
 

@@ -4,7 +4,7 @@ import type { Role } from "@prisma/client";
 // in server-only session code.
 export const ROLE_LABELS: Record<Role, string> = {
   SUPERUSER: "مدیر سیستم",
-  DEPARTMENT_HEAD: "رئیس واحد",
+  DEPARTMENT_HEAD: "رئیس اداره",
   SECTION_HEAD: "کارشناس مسئول",
   SPECIALIST: "کارشناس",
 };

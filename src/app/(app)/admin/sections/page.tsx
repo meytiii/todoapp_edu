@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
+import { ROLE_LABELS } from "@/lib/roles";
 import { createSectionAction, toggleSectionAction, updateSectionAction } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
 import { EditDialog } from "@/components/edit-dialog";
@@ -11,25 +12,49 @@ export const metadata = { title: "بخش ها | مدیر سیستم" };
 
 export default async function SectionsPage() {
   await requireRole("SUPERUSER");
-  const [sections, departments] = await Promise.all([
+  const [sections, departments, users] = await Promise.all([
     prisma.section.findMany({
       orderBy: [{ department: { name: "asc" } }, { name: "asc" }],
-      include: { department: true, _count: { select: { users: true } } },
+      include: {
+        department: true,
+        users: {
+          where: { role: "SECTION_HEAD", isActive: true },
+          select: { id: true, fullName: true },
+          take: 1,
+        },
+        _count: { select: { users: true } },
+      },
     }),
     prisma.department.findMany({ orderBy: { name: "asc" } }),
+    prisma.user.findMany({
+      where: { isActive: true, role: { not: "SUPERUSER" } },
+      include: {
+        department: { select: { name: true } },
+        section: { select: { name: true } },
+      },
+      orderBy: { fullName: "asc" },
+    }),
   ]);
+
+  const userOptions = users.map((user) => ({
+    value: user.id,
+    label: user.fullName,
+    description: [ROLE_LABELS[user.role], user.department?.name, user.section?.name]
+      .filter(Boolean)
+      .join(" · "),
+  }));
 
   return (
     <div>
       <PageHeader
         title="بخش ها"
-        description="هر بخش زیرمجموعه یک اداره است و کاربران به بخش اختصاص می یابند."
+        description="هر بخش زیرمجموعه یک اداره است و توسط یک کارشناس مسئول مدیریت می شود."
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
         <h2 className="mb-4 text-[14px] font-bold text-text">ثبت بخش جدید</h2>
-        <ActionForm action={createSectionAction} submitLabel="ثبت بخش" className="max-w-xl">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <ActionForm action={createSectionAction} submitLabel="ثبت بخش" className="max-w-3xl">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className={label} htmlFor="section-name">
                 نام بخش <span className="text-gold">*</span>
@@ -49,77 +74,117 @@ export default async function SectionsPage() {
                 ]}
               />
             </div>
+            <div>
+              <label className={label} htmlFor="section-head">
+                کارشناس مسئول
+              </label>
+              <Select
+                id="section-head"
+                name="headUserId"
+                searchable
+                searchPlaceholder="جستجوی نام کارشناس مسئول..."
+                placeholder="انتخاب کارشناس مسئول"
+                options={[
+                  { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
+                  ...userOptions,
+                ]}
+              />
+            </div>
           </div>
         </ActionForm>
       </div>
 
-      <Table head={["نام بخش", "اداره", "کاربران", "وضعیت", "عملیات"]}>
+      <Table head={["نام بخش", "اداره", "کارشناس مسئول", "کاربران", "وضعیت", "عملیات"]}>
         {sections.length === 0 ? (
           <tr>
-            <td colSpan={5} className="px-4 py-10 text-center text-[13px] text-text/50">
+            <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-text/50">
               موردی ثبت نشده است.
             </td>
           </tr>
         ) : (
-          sections.map((section) => (
-            <tr key={section.id} className="hover:bg-[#FBF9F5]">
-              <td className="px-4 py-3 text-[13px] font-medium text-text">{section.name}</td>
-              <td className="px-4 py-3 text-[13px] text-text/60">{section.department.name}</td>
-              <td className="px-4 py-3 text-[13px] text-text">{toFa(section._count.users)}</td>
-              <td className="px-4 py-3">
-                {section.isActive ? (
-                  <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
-                    فعال
-                  </span>
-                ) : (
-                  <NeutralBadge>غیرفعال</NeutralBadge>
-                )}
-              </td>
-              <td className="px-4 py-3">
-                <div className="relative flex items-center gap-2">
-                  <form action={toggleSectionAction}>
-                    <input type="hidden" name="id" value={section.id} />
-                    <button type="submit" className={btn.small}>
-                      {section.isActive ? "غیرفعال کردن" : "فعال کردن"}
-                    </button>
-                  </form>
-                  <EditDialog title={`ویرایش ${section.name}`}>
-                    <ActionForm action={updateSectionAction} submitLabel="ذخیره تغییرات">
+          sections.map((section) => {
+            const currentHead = section.users[0] ?? null;
+            return (
+              <tr key={section.id} className="hover:bg-[#FBF9F5]">
+                <td className="px-4 py-3 text-[13px] font-medium text-text">{section.name}</td>
+                <td className="px-4 py-3 text-[13px] text-text/60">{section.department.name}</td>
+                <td className="px-4 py-3 text-[13px] text-text">
+                  {currentHead ? currentHead.fullName : <NeutralBadge>تعیین نشده</NeutralBadge>}
+                </td>
+                <td className="px-4 py-3 text-[13px] text-text">{toFa(section._count.users)}</td>
+                <td className="px-4 py-3">
+                  {section.isActive ? (
+                    <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
+                      فعال
+                    </span>
+                  ) : (
+                    <NeutralBadge>غیرفعال</NeutralBadge>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="relative flex items-center gap-2">
+                    <form action={toggleSectionAction}>
                       <input type="hidden" name="id" value={section.id} />
-                      <div className="space-y-3">
-                        <div>
-                          <label className={label} htmlFor={`section-name-${section.id}`}>
-                            نام بخش
-                          </label>
-                          <input
-                            id={`section-name-${section.id}`}
-                            name="name"
-                            defaultValue={section.name}
-                            className={input}
-                            required
-                          />
+                      <button type="submit" className={btn.small}>
+                        {section.isActive ? "غیرفعال کردن" : "فعال کردن"}
+                      </button>
+                    </form>
+                    <EditDialog title={`ویرایش ${section.name}`}>
+                      <ActionForm action={updateSectionAction} submitLabel="ذخیره تغییرات">
+                        <input type="hidden" name="id" value={section.id} />
+                        <div className="space-y-3">
+                          <div>
+                            <label className={label} htmlFor={`section-name-${section.id}`}>
+                              نام بخش
+                            </label>
+                            <input
+                              id={`section-name-${section.id}`}
+                              name="name"
+                              defaultValue={section.name}
+                              className={input}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className={label} htmlFor={`section-department-${section.id}`}>
+                              اداره
+                            </label>
+                            <Select
+                              id={`section-department-${section.id}`}
+                              name="departmentId"
+                              defaultValue={section.departmentId}
+                              options={departments.map((department) => ({
+                                value: department.id,
+                                label: department.name,
+                              }))}
+                            />
+                          </div>
+                          <div>
+                            <label className={label} htmlFor={`section-head-${section.id}`}>
+                              کارشناس مسئول
+                            </label>
+                            <Select
+                              id={`section-head-${section.id}`}
+                              name="headUserId"
+                              defaultValue={currentHead?.id ?? ""}
+                              searchable
+                              searchPlaceholder="جستجوی نام کاربر..."
+                              placeholder="انتخاب کارشناس مسئول"
+                              options={
+                                currentHead
+                                  ? userOptions
+                                  : [{ value: "", label: "انتخاب نشده" }, ...userOptions]
+                              }
+                            />
+                          </div>
                         </div>
-                        <div>
-                          <label className={label} htmlFor={`section-department-${section.id}`}>
-                            اداره
-                          </label>
-                          <Select
-                            id={`section-department-${section.id}`}
-                            name="departmentId"
-                            defaultValue={section.departmentId}
-                            options={departments.map((department) => ({
-                              value: department.id,
-                              label: department.name,
-                            }))}
-                          />
-                        </div>
-                      </div>
-                    </ActionForm>
-                  </EditDialog>
-                </div>
-              </td>
-            </tr>
-          ))
+                      </ActionForm>
+                    </EditDialog>
+                  </div>
+                </td>
+              </tr>
+            );
+          })
         )}
       </Table>
     </div>
