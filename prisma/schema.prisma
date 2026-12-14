@@ -1,0 +1,244 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPERUSER
+  DEPARTMENT_HEAD
+  SECTION_HEAD
+  SPECIALIST
+}
+
+enum TaskType {
+  SOLO
+  GROUP
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum Recurrence {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum NotificationType {
+  GROUP_ASSIGNED
+  COLLAB_INVITE
+  WORK_LOG
+  TASK_COMPLETED
+  TASK_OVERDUE
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  subtitle  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  sections  Section[]
+  users     User[]
+  tasks     Task[]
+  schedules TaskSchedule[]
+}
+
+model Section {
+  id           String   @id @default(cuid())
+  name         String
+  departmentId String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  department  Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  users       User[]
+  tasks       Task[]
+  schedules   TaskSchedule[]
+
+  @@unique([departmentId, name])
+}
+
+model User {
+  id            String   @id @default(cuid())
+  personnelCode String   @unique
+  fullName      String
+  passwordHash  String
+  role          Role
+  departmentId  String?
+  sectionId     String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  department         Department?       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  section            Section?          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  createdTasks       Task[]            @relation("TaskCreator")
+  completedTasks     Task[]            @relation("TaskCompleter")
+  assignments        TaskAssignee[]
+  workLogs           WorkLog[]
+  attachments        Attachment[]
+  notifications      Notification[]
+  schedules          TaskSchedule[]    @relation("ScheduleCreator")
+  scheduleAssignments ScheduleAssignee[]
+
+  @@index([departmentId, role])
+  @@index([sectionId, role])
+}
+
+model Task {
+  id               String     @id @default(cuid())
+  title            String
+  description      String
+  type             TaskType
+  status           TaskStatus @default(TODO)
+  priority         Priority   @default(MEDIUM)
+  dueDate          DateTime?
+  departmentId     String
+  sectionId        String?
+  creatorId        String
+  completedAt      DateTime?
+  completedById    String?
+  overdueNotifiedAt DateTime?
+  scheduleId       String?
+  occurrenceDate   DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  department   Department    @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  section      Section?      @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  creator      User          @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  completedBy  User?         @relation("TaskCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+  schedule     TaskSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+
+  assignees   TaskAssignee[]
+  workLogs    WorkLog[]
+  attachments Attachment[]
+  notifications Notification[]
+
+  // Makes recurring instance generation idempotent: one instance per schedule per occurrence day.
+  @@unique([scheduleId, occurrenceDate])
+  @@index([departmentId, type, status])
+  @@index([creatorId])
+  @@index([dueDate, status])
+}
+
+model TaskAssignee {
+  taskId     String
+  userId     String
+  assignedAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@index([userId])
+}
+
+model WorkLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task        Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  attachments Attachment[]
+
+  @@index([taskId, createdAt])
+  @@index([authorId])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  storedName   String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  uploadedById String
+  taskId       String?
+  workLogId    String?
+  createdAt    DateTime @default(now())
+
+  uploadedBy User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  task       Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  workLog    WorkLog? @relation(fields: [workLogId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([workLogId])
+}
+
+model TaskSchedule {
+  id          String     @id @default(cuid())
+  title       String
+  description String
+  type        TaskType
+  priority    Priority   @default(MEDIUM)
+  recurrence  Recurrence
+  // 1 = Saturday … 7 = Friday, only used by WEEKLY.
+  weekdays    Int[]      @default([])
+  // Jalali day of month 1..30, only used by MONTHLY and YEARLY (yearly also uses startDate month).
+  dayOfMonth  Int?
+  startDate   DateTime
+  departmentId String
+  sectionId   String?
+  creatorId   String
+  isActive    Boolean    @default(true)
+  lastRunAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  section    Section?   @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  creator    User       @relation("ScheduleCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+
+  assignees ScheduleAssignee[]
+  tasks     Task[]
+
+  @@index([isActive])
+}
+
+model ScheduleAssignee {
+  scheduleId String
+  userId     String
+
+  schedule TaskSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([scheduleId, userId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  taskId    String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}

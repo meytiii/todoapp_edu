@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/*
+ * Fonts are loaded with plain @font-face rather than next/font/local:
+ * next/font/local fails the whole build when a weight file is missing, while
+ * this app must boot on a fresh server before the administrator has dropped in
+ * the purchased IRANYekan .ttf files. A missing file falls back to the next
+ * family in the stack, with no network request. See README.
+ */
+@font-face {
+  font-family: "IRANYekan";
+  src: url("/fonts/IRANYekan-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IRANYekan";
+  src: url("/fonts/IRANYekan-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IRANYekan";
+  src: url("/fonts/IRANYekan-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IRANYekan";
+  src: url("/fonts/IRANYekan-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-ivory: #faf8f3;
+  --color-surface: #ffffff;
+  --color-line: #e8dcc8;
+  --color-gold: #c6a66b;
+  --color-ink: #292929;
+  --color-text: #171717;
+  --color-alarm: #dc2626;
+  --color-hover: #f3eee3;
+  --color-head: #f5f1e8;
+
+  --font-sans: "IRANYekan", Tahoma, "Segoe UI", Arial, sans-serif;
+
+  --radius-card: 8px;
+  --radius-control: 6px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #e8dcc8;
+  color: #171717;
+}
+
+/* DESIGN_SYSTEM.md §10 — overdue group task alarm only. */
+@keyframes overdue-alarm {
+  0%,
+  100% {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  50% {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
+  }
+}
+
+@keyframes overdue-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.overdue-alarm {
+  border: 1.5px solid var(--color-alarm);
+  animation: overdue-alarm 2s ease-in-out infinite;
+}
+
+.overdue-badge {
+  animation: overdue-blink 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overdue-alarm {
+    animation: none;
+  }
+  .overdue-badge {
+    animation: none;
+  }
+}
