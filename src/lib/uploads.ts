@@ -6,7 +6,7 @@ import path from "node:path";
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export function uploadDir() {
-  return path.resolve(process.cwd(), process.env.UPLOAD_DIR || "./uploads");
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.UPLOAD_DIR || "./uploads");
 }
 
 export type StoredFile = {
@@ -35,7 +35,7 @@ export async function storeFiles(files: File[]): Promise<StoredFile[]> {
       throw new Error(`حجم فایل «${file.name}» بیش از ۲۰ مگابایت است.`);
     }
     const storedName = `${randomUUID()}${safeExtension(file.name)}`;
-    await writeFile(path.join(dir, storedName), Buffer.from(await file.arrayBuffer()));
+    await writeFile(path.join(/*turbopackIgnore: true*/ dir, storedName), Buffer.from(await file.arrayBuffer()));
     stored.push({
       storedName,
       originalName: file.name,
