@@ -15,10 +15,16 @@ const SECTIONS = [
 ];
 
 async function main() {
+  const legacy = await prisma.department.findUnique({ where: { name: "واحد حراست" } });
+  const current = await prisma.department.findUnique({ where: { name: "اداره حراست" } });
+  if (legacy && !current) {
+    await prisma.department.update({ where: { id: legacy.id }, data: { name: "اداره حراست" } });
+  }
+
   const department = await prisma.department.upsert({
-    where: { name: "واحد حراست" },
+    where: { name: "اداره حراست" },
     update: { subtitle: ORGANIZATION, isActive: true },
-    create: { name: "واحد حراست", subtitle: ORGANIZATION },
+    create: { name: "اداره حراست", subtitle: ORGANIZATION },
   });
 
   for (const name of SECTIONS) {

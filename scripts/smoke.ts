@@ -59,7 +59,7 @@ function session(user: { id: string; fullName: string; personnelCode: string; ro
 async function main() {
   await cleanup();
 
-  const department = await prisma.department.findUniqueOrThrow({ where: { name: "واحد حراست" } });
+  const department = await prisma.department.findUniqueOrThrow({ where: { name: "اداره حراست" } });
   const sections = await prisma.section.findMany({
     where: { departmentId: department.id },
     orderBy: { createdAt: "asc" },

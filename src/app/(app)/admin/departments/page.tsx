@@ -29,7 +29,7 @@ export default async function DepartmentsPage() {
               <label className={label} htmlFor="name">
                 نام اداره <span className="text-gold">*</span>
               </label>
-              <input id="name" name="name" className={input} required placeholder="واحد حراست" />
+              <input id="name" name="name" className={input} required placeholder="اداره حراست" />
             </div>
             <div>
               <label className={label} htmlFor="subtitle">
