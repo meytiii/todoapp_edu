@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
+import { LogoMark } from "@/components/logo-mark";
 import { toFa } from "@/lib/jalali";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; badge?: number };
@@ -85,8 +86,7 @@ export function AppShell({
   const brand = (
     <div className="flex items-center gap-3">
       {logoSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoSrc} alt="لوگوی سازمان" className="h-8 w-auto max-w-[150px] object-contain" />
+        <LogoMark src={logoSrc} className="h-8 w-8 text-gold" />
       ) : (
         <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-gold/70 text-[15px] font-bold text-gold">
           ه
@@ -221,10 +221,7 @@ export function AppShell({
 
 export function BrandMark({ logoSrc }: { logoSrc: string | null }) {
   if (logoSrc) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={logoSrc} alt="لوگوی سازمان" className="mx-auto h-14 w-auto max-w-[200px] object-contain" />
-    );
+    return <LogoMark src={logoSrc} className="h-14 w-14 text-gold" />;
   }
   return (
     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[8px] border border-gold bg-surface text-[24px] font-bold text-gold">

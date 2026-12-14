@@ -23,7 +23,8 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className={className}>
+    // noValidate: browser bubbles are English; every field is validated on the server with Persian messages.
+    <form action={formAction} className={className} noValidate>
       {children}
       {state.error ? (
         <p role="alert" className="mt-3 rounded-[6px] border border-alarm/40 bg-alarm/5 px-3 py-2 text-[12px] text-alarm">
