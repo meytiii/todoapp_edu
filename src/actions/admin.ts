@@ -188,11 +188,18 @@ export async function updateUserAction(
   const departmentId = text(formData, "departmentId");
   const sectionId = text(formData, "sectionId");
   const isActive = text(formData, "isActive") === "on";
+  // Passwords are never trimmed: spaces are legitimate characters in them.
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!id || !fullName) return { error: "نام و نام خانوادگی الزامی است." };
   if (!role || !departmentId) return { error: "نقش و اداره را انتخاب کنید." };
   if (role !== "DEPARTMENT_HEAD" && !sectionId) return { error: "بخش را انتخاب کنید." };
   if (id === admin.id && !isActive) return { error: "غیرفعال کردن حساب خودتان مجاز نیست." };
+  if (newPassword) {
+    if (newPassword.length < 6) return { error: "رمز عبور جدید باید حداقل ۶ کاراکتر باشد." };
+    if (newPassword !== confirmPassword) return { error: "تکرار رمز عبور جدید مطابقت ندارد." };
+  }
 
   if (sectionId) {
     const section = await prisma.section.findUnique({ where: { id: sectionId } });
@@ -209,10 +216,11 @@ export async function updateUserAction(
       departmentId,
       sectionId: role === "DEPARTMENT_HEAD" ? null : sectionId,
       isActive,
+      ...(newPassword ? { passwordHash: await hashPassword(newPassword) } : {}),
     },
   });
   revalidatePath("/admin/users");
-  return { success: "تغییرات ذخیره شد." };
+  return { success: newPassword ? "تغییرات و رمز عبور ذخیره شد." : "تغییرات ذخیره شد." };
 }
 
 export async function resetPasswordAction(formData: FormData) {

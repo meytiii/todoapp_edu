@@ -214,6 +214,39 @@ export default async function UsersPage() {
                             <input type="checkbox" name="isActive" defaultChecked={user.isActive} />
                             حساب فعال است
                           </label>
+                          <div className="border-t border-line pt-3">
+                            <p className="mb-2 text-[12px] text-text/50">
+                              برای تغییر رمز عبور، هر دو کادر را پر کنید. اگر خالی بماند رمز فعلی تغییر نمی
+                              کند.
+                            </p>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <label className={label} htmlFor={`newPassword-${user.id}`}>
+                                  رمز عبور جدید
+                                </label>
+                                <input
+                                  id={`newPassword-${user.id}`}
+                                  name="newPassword"
+                                  type="password"
+                                  autoComplete="new-password"
+                                  minLength={6}
+                                  className={input}
+                                />
+                              </div>
+                              <div>
+                                <label className={label} htmlFor={`confirmPassword-${user.id}`}>
+                                  تکرار رمز عبور جدید
+                                </label>
+                                <input
+                                  id={`confirmPassword-${user.id}`}
+                                  name="confirmPassword"
+                                  type="password"
+                                  autoComplete="new-password"
+                                  className={input}
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </ActionForm>
                     </EditDialog>
