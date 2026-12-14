@@ -52,8 +52,20 @@ public/fonts/IRANYekan-Black.ttf
 | `npm start` | اجرای نسخه تولیدی |
 | `npm run db:migrate` | اعمال migration ها (`prisma migrate deploy`) |
 | `npm run db:seed` | داده اولیه (اداره، بخش ها، مدیر سیستم) — تکرارپذیر |
-| `npm run check` | بررسی TypeScript و قاعده نیم فاصله |
+| `npm run check` | بررسی TypeScript، قاعده نیم فاصله و آزمون خودکار منطق تاریخ و قفل گزارش |
+| `npm run self-check` | آزمون واحد تقویم شمسی، تکرار زمان بندی و قفل یک ساعته |
+| `npm run smoke` | آزمون سرتاسری با سرور در حال اجرا (نقش ها، دسترسی ها، قفل گزارش، اعلان ها) |
 | `npm run check:zwnj` | اطمینان از نبود نیم فاصله در متن های فارسی |
+
+## آزمون
+
+```bash
+npm run check          # TypeScript + نیم فاصله + self-check
+npm run dev            # در ترمینال دیگر
+npm run smoke          # نیازمند پایگاه داده seed شده و سرور روی پورت ۳۱۰۰
+```
+
+اسکریپت `smoke` کاربران آزمایشی با کدهای `۹۰۰۰۰۱` تا `۹۰۰۰۰۵` می سازد و در پایان پاک می کند. برای اجرا، سرور را روی پورت ۳۱۰۰ بالا بیاورید: `npm run dev -- --port 3100`.
 
 ## مستندات
 
