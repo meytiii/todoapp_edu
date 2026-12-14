@@ -9,8 +9,9 @@ export const metadata = { title: "پروفایل" };
 export default async function ProfilePage() {
   const user = await requireUser();
 
+  const isSuperuser = user.role === "SUPERUSER";
   const rows = [
-    { label: "کد پرسنلی", value: toFa(user.personnelCode) },
+    ...(isSuperuser ? [] : [{ label: "کد پرسنلی", value: toFa(user.personnelCode) }]),
     { label: "نقش", value: ROLE_LABELS[user.role] },
     { label: "اداره", value: user.departmentName ?? "—" },
     { label: "بخش", value: user.sectionName ?? "—" },
@@ -40,6 +41,22 @@ export default async function ProfilePage() {
                 required
               />
             </div>
+            {isSuperuser ? (
+              <div>
+                <label className={label} htmlFor="personnelCode">
+                  کد پرسنلی
+                </label>
+                <input
+                  id="personnelCode"
+                  name="personnelCode"
+                  inputMode="numeric"
+                  dir="ltr"
+                  defaultValue={user.personnelCode}
+                  className={`${input} text-left`}
+                />
+                <p className="mt-1 text-[11px] text-text/45">شناسه ورود شما به سامانه است.</p>
+              </div>
+            ) : null}
           </ActionForm>
           <dl className="divide-y divide-line">
             {rows.map((row) => (

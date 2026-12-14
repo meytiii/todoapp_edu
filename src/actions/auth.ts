@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   createSession,
@@ -44,12 +45,29 @@ export async function updateProfileAction(
 ): Promise<ActionState> {
   const user = await requireUser();
   const fullName = String(formData.get("fullName") ?? "").trim();
+  const personnelCode = toEn(String(formData.get("personnelCode") ?? "")).trim();
 
   if (!fullName) return { error: "نام و نام خانوادگی الزامی است." };
   if (fullName.length > 80) return { error: "نام و نام خانوادگی نباید بیش از ۸۰ کاراکتر باشد." };
 
-  await prisma.user.update({ where: { id: user.id }, data: { fullName } });
-  revalidatePath("/", "layout"); // the sidebar shows the name too
+  // Only the superuser has no manager above them, so only they may rewrite their own login id.
+  const data: { fullName: string; personnelCode?: string } = { fullName };
+  if (user.role === "SUPERUSER" && personnelCode) {
+    if (!/^\d{3,20}$/.test(personnelCode)) {
+      return { error: "کد پرسنلی باید عددی و بین ۳ تا ۲۰ رقم باشد." };
+    }
+    data.personnelCode = personnelCode;
+  }
+
+  try {
+    await prisma.user.update({ where: { id: user.id }, data });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { error: "این کد پرسنلی قبلا برای کاربر دیگری ثبت شده است." };
+    }
+    throw error;
+  }
+  revalidatePath("/", "layout"); // the sidebar shows the name and the code
   return { success: "مشخصات شما ذخیره شد." };
 }
 
