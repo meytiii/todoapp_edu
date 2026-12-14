@@ -13,14 +13,14 @@ export default async function LoginPage() {
   if (user) redirect(user.role === "SUPERUSER" ? "/admin/users" : "/dashboard");
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-4 py-10">
-      <div className="mb-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-4 py-10 lg:items-start lg:bg-[url('/images/login_bg.webp')] lg:bg-cover lg:bg-center lg:bg-no-repeat lg:pr-[9%]">
+      <div className="mb-6 text-center lg:text-right">
         <BrandMark logoSrc={getLogoSrc()} />
         <h1 className="mt-4 text-[18px] font-bold text-text">سامانه مدیریت کارها و وظایف سازمانی</h1>
         <p className="mt-1 text-[13px] text-text/55">اداره کل آموزش و پرورش استان همدان</p>
       </div>
 
-      <div className="w-full max-w-[380px] rounded-[8px] border border-line bg-surface p-6">
+      <div className="w-full max-w-[380px] rounded-[8px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(23,23,23,0.04)]">
         <h2 className="text-[16px] font-bold text-text">ورود به سامانه</h2>
         <p className="mt-1 text-[12px] text-text/55">
           با کد پرسنلی و رمز عبور خود وارد شوید.
