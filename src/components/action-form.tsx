@@ -1,0 +1,68 @@
+"use client";
+
+import { useActionState } from "react";
+import type { ReactNode } from "react";
+import type { ActionFn } from "@/lib/types";
+import { btn } from "@/components/ui";
+
+export function ActionForm({
+  action,
+  children,
+  submitLabel,
+  submitClassName = btn.primary,
+  className = "",
+  footer,
+}: {
+  action: ActionFn;
+  children: ReactNode;
+  submitLabel: string;
+  submitClassName?: string;
+  className?: string;
+  footer?: ReactNode;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+
+  return (
+    <form action={formAction} className={className}>
+      {children}
+      {state.error ? (
+        <p role="alert" className="mt-3 rounded-[6px] border border-alarm/40 bg-alarm/5 px-3 py-2 text-[12px] text-alarm">
+          {state.error}
+        </p>
+      ) : null}
+      {state.success ? (
+        <p role="status" className="mt-3 rounded-[6px] border border-gold/50 bg-gold/10 px-3 py-2 text-[12px] text-text">
+          {state.success}
+        </p>
+      ) : null}
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <button type="submit" className={submitClassName} disabled={pending}>
+          {pending ? "در حال ذخیره…" : submitLabel}
+        </button>
+        {footer}
+      </div>
+    </form>
+  );
+}
+
+export function ConfirmButton({
+  children,
+  message,
+  className = btn.danger,
+}: {
+  children: ReactNode;
+  message: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="submit"
+      className={className}
+      onClick={(event) => {
+        if (!window.confirm(message)) event.preventDefault();
+      }}
+    >
+      {children}
+    </button>
+  );
+}

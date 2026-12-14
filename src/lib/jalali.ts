@@ -1,4 +1,4 @@
-import jalaali from "jalaali-js";
+import { jalaaliMonthLength as monthLength, toGregorian, toJalaali } from "jalaali-js";
 
 // Everything date related in this app is Jalali and evaluated in Tehran time.
 // Dates are stored as UTC midnight of the Gregorian equivalent (date-only).
@@ -38,12 +38,12 @@ export function toEn(value: string) {
 export type JalaliParts = { jy: number; jm: number; jd: number };
 
 export function jalaliParts(date: Date): JalaliParts {
-  return jalaali.toJalaali(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+  return toJalaali(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
 }
 
 /** Gregorian date (UTC midnight) for a Jalali day. */
 export function jalaliToDate(jy: number, jm: number, jd: number): Date {
-  const g = jalaali.toGregorian(jy, jm, jd);
+  const g = toGregorian(jy, jm, jd);
   return new Date(Date.UTC(g.gy, g.gm - 1, g.gd));
 }
 
@@ -107,7 +107,7 @@ export function persianWeekday(date: Date) {
 }
 
 export function jalaliMonthLength(jy: number, jm: number) {
-  return jalaali.jalaaliMonthLength(jy, jm);
+  return monthLength(jy, jm);
 }
 
 /** 1 = Saturday … 7 = Friday, matching `WEEKDAYS`. */

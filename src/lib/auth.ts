@@ -104,9 +104,4 @@ export async function requireRole(...roles: Role[]): Promise<SessionUser> {
   return user;
 }
 
-export const ROLE_LABELS: Record<Role, string> = {
-  SUPERUSER: "مدیر سیستم",
-  DEPARTMENT_HEAD: "رئیس واحد",
-  SECTION_HEAD: "کارشناس مسئول",
-  SPECIALIST: "کارشناس",
-};
+export { ROLE_LABELS } from "@/lib/roles";

@@ -1,0 +1,68 @@
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth";
+import { getLogoSrc } from "@/lib/logo";
+import { loginAction } from "@/actions/auth";
+import { ActionForm } from "@/components/action-form";
+import { BrandMark } from "@/components/app-shell";
+import { btn, input, label } from "@/components/ui";
+
+export const metadata = { title: "ورود | سامانه مدیریت کارها" };
+
+export default async function LoginPage() {
+  const user = await getSessionUser();
+  if (user) redirect(user.role === "SUPERUSER" ? "/admin/users" : "/dashboard");
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-4 py-10">
+      <div className="mb-6 text-center">
+        <BrandMark logoSrc={getLogoSrc()} />
+        <h1 className="mt-4 text-[18px] font-bold text-text">سامانه مدیریت کارها و وظایف سازمانی</h1>
+        <p className="mt-1 text-[13px] text-text/55">اداره کل آموزش و پرورش استان همدان</p>
+      </div>
+
+      <div className="w-full max-w-[380px] rounded-[8px] border border-line bg-surface p-6">
+        <h2 className="text-[16px] font-bold text-text">ورود به سامانه</h2>
+        <p className="mt-1 text-[12px] text-text/55">
+          با کد پرسنلی و رمز عبور خود وارد شوید.
+        </p>
+
+        <ActionForm action={loginAction} submitLabel="ورود به سامانه" submitClassName={`${btn.primary} w-full`} className="mt-5">
+          <div className="space-y-4">
+            <div>
+              <label className={label} htmlFor="personnelCode">
+                کد پرسنلی
+              </label>
+              <input
+                id="personnelCode"
+                name="personnelCode"
+                inputMode="numeric"
+                autoComplete="username"
+                dir="ltr"
+                className={`${input} text-left`}
+                required
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className={label} htmlFor="password">
+                رمز عبور
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                className={input}
+                required
+              />
+            </div>
+          </div>
+        </ActionForm>
+      </div>
+
+      <p className="mt-6 text-[12px] text-text/45">
+        دسترسی فقط از شبکه داخلی سازمان. در صورت فراموشی رمز با مدیر سیستم تماس بگیرید.
+      </p>
+    </div>
+  );
+}
