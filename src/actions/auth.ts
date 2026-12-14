@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   createSession,
@@ -35,6 +36,21 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 export async function logoutAction(): Promise<void> {
   await destroySession();
   redirect("/login");
+}
+
+export async function updateProfileAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const user = await requireUser();
+  const fullName = String(formData.get("fullName") ?? "").trim();
+
+  if (!fullName) return { error: "نام و نام خانوادگی الزامی است." };
+  if (fullName.length > 80) return { error: "نام و نام خانوادگی نباید بیش از ۸۰ کاراکتر باشد." };
+
+  await prisma.user.update({ where: { id: user.id }, data: { fullName } });
+  revalidatePath("/", "layout"); // the sidebar shows the name too
+  return { success: "مشخصات شما ذخیره شد." };
 }
 
 export async function changePasswordAction(

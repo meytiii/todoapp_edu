@@ -1,5 +1,5 @@
 import { ROLE_LABELS, requireUser } from "@/lib/auth";
-import { changePasswordAction } from "@/actions/auth";
+import { changePasswordAction, updateProfileAction } from "@/actions/auth";
 import { ActionForm } from "@/components/action-form";
 import { PageHeader, input, label } from "@/components/ui";
 import { toFa } from "@/lib/jalali";
@@ -10,7 +10,6 @@ export default async function ProfilePage() {
   const user = await requireUser();
 
   const rows = [
-    { label: "نام و نام خانوادگی", value: user.fullName },
     { label: "کد پرسنلی", value: toFa(user.personnelCode) },
     { label: "نقش", value: ROLE_LABELS[user.role] },
     { label: "اداره", value: user.departmentName ?? "—" },
@@ -24,6 +23,24 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-[8px] border border-line bg-surface p-5">
           <h2 className="mb-4 text-[14px] font-bold text-text">مشخصات</h2>
+          <ActionForm
+            action={updateProfileAction}
+            submitLabel="ذخیره مشخصات"
+            className="mb-2 max-w-sm"
+          >
+            <div>
+              <label className={label} htmlFor="fullName">
+                نام و نام خانوادگی
+              </label>
+              <input
+                id="fullName"
+                name="fullName"
+                defaultValue={user.fullName}
+                className={input}
+                required
+              />
+            </div>
+          </ActionForm>
           <dl className="divide-y divide-line">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4 py-2.5">
