@@ -12,6 +12,8 @@ export const btn = {
     "inline-flex h-9 items-center justify-center gap-2 rounded-[6px] border border-alarm bg-surface px-4 text-sm font-medium text-alarm transition-colors hover:bg-alarm hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
   small:
     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-line bg-surface px-3 text-[0.8125rem] font-medium text-text transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50",
+  smallDanger:
+    "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-alarm bg-surface px-3 text-[0.8125rem] font-medium text-alarm transition-colors hover:bg-alarm hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
 };
 
 export const input =

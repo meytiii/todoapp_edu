@@ -1,8 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
-import { createDepartmentAction, toggleDepartmentAction, updateDepartmentAction } from "@/actions/admin";
+import {
+  createDepartmentAction,
+  deleteDepartmentAction,
+  toggleDepartmentAction,
+  updateDepartmentAction,
+} from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
+import { DeleteButton } from "@/components/confirm-button";
 import { EditDialog } from "@/components/edit-dialog";
 import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
@@ -20,7 +26,7 @@ export default async function DepartmentsPage() {
           select: { id: true, fullName: true },
           take: 1,
         },
-        _count: { select: { sections: true, users: true } },
+        _count: { select: { sections: true, users: true, tasks: true, schedules: true } },
       },
     }),
     prisma.user.findMany({
@@ -30,13 +36,14 @@ export default async function DepartmentsPage() {
     }),
   ]);
 
-  const userOptions = users.map((user) => ({
+  const toHeadOption = (user: (typeof users)[number]) => ({
     value: user.id,
     label: user.fullName,
     description: user.department ? `اداره فعلی: ${user.department.name}` : "بدون اداره",
-  }));
+  });
+  const availableHeadOptions = users.filter((user) => !user.departmentId).map(toHeadOption);
   const emptyHeadMessage =
-    users.length === 0 ? "کاربری با نقش رئیس اداره ثبت نشده است." : "موردی یافت نشد.";
+    availableHeadOptions.length === 0 ? "رئیس اداره بدون سمت یافت نشد." : "موردی یافت نشد.";
 
   return (
     <div>
@@ -75,7 +82,7 @@ export default async function DepartmentsPage() {
                 placeholder="انتخاب رئیس اداره"
                 options={[
                   { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
-                  ...userOptions,
+                  ...availableHeadOptions,
                 ]}
               />
             </div>
@@ -93,6 +100,12 @@ export default async function DepartmentsPage() {
         ) : (
           departments.map((department) => {
             const currentHead = department.users[0] ?? null;
+            const blockedReason =
+              department._count.sections > 0 || department._count.users > 0
+                ? `این اداره دارای ${toFa(department._count.sections)} بخش و ${toFa(department._count.users)} کاربر است و قابل حذف نیست. می توانید آن را غیرفعال کنید.`
+                : department._count.tasks > 0 || department._count.schedules > 0
+                  ? `برای این اداره ${toFa(department._count.tasks)} کار و ${toFa(department._count.schedules)} زمان بندی ثبت شده است و قابل حذف نیست. می توانید آن را غیرفعال کنید.`
+                  : undefined;
             return (
               <tr key={department.id} className="hover:bg-[#FBF9F5]">
                 <td className="px-4 py-3 text-sm font-medium text-text">{department.name}</td>
@@ -158,16 +171,31 @@ export default async function DepartmentsPage() {
                               searchPlaceholder="جستجوی نام رئیس اداره..."
                               emptyMessage={emptyHeadMessage}
                               placeholder="انتخاب رئیس اداره"
-                              options={
-                                currentHead
-                                  ? userOptions
-                                  : [{ value: "", label: "انتخاب نشده" }, ...userOptions]
-                              }
+                              options={[
+                                { value: "", label: "انتخاب نشده (حذف رئیس اداره)" },
+                                ...(currentHead
+                                  ? [
+                                      {
+                                        value: currentHead.id,
+                                        label: currentHead.fullName,
+                                        description: `اداره فعلی: ${department.name}`,
+                                      },
+                                    ]
+                                  : []),
+                                ...availableHeadOptions,
+                              ]}
                             />
                           </div>
                         </div>
                       </ActionForm>
                     </EditDialog>
+                    <DeleteButton
+                      id={department.id}
+                      action={deleteDepartmentAction}
+                      title={`حذف ${department.name}`}
+                      message={`اداره «${department.name}» برای همیشه حذف شود؟`}
+                      blockedReason={blockedReason}
+                    />
                   </div>
                 </td>
               </tr>

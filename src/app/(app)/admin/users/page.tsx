@@ -3,23 +3,35 @@ import { ROLE_LABELS, requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
 import {
   createUserAction,
+  deleteUserAction,
   resetPasswordAction,
   updateUserAction,
 } from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
-import { ConfirmButton } from "@/components/confirm-button";
+import { ConfirmButton, DeleteButton } from "@/components/confirm-button";
 import { EditDialog } from "@/components/edit-dialog";
 import { PasswordInput } from "@/components/password-input";
-import { Select } from "@/components/select";
+import { Select, type SelectOption } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
+import { Building2, Layers, UserCircle } from "lucide-react";
 import type { Role } from "@prisma/client";
 
 export const metadata = { title: "کاربران | مدیر سیستم" };
 
-const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: "DEPARTMENT_HEAD", label: ROLE_LABELS.DEPARTMENT_HEAD },
-  { value: "SECTION_HEAD", label: ROLE_LABELS.SECTION_HEAD },
-  { value: "SPECIALIST", label: ROLE_LABELS.SPECIALIST },
+const ROLE_OPTIONS: SelectOption[] = [
+  {
+    value: "DEPARTMENT_HEAD",
+    label: ROLE_LABELS.DEPARTMENT_HEAD,
+    icon: <Building2 size={13} />,
+    tone: "ink",
+  },
+  { value: "SECTION_HEAD", label: ROLE_LABELS.SECTION_HEAD, icon: <Layers size={13} />, tone: "gold" },
+  {
+    value: "SPECIALIST",
+    label: ROLE_LABELS.SPECIALIST,
+    icon: <UserCircle size={13} />,
+    tone: "muted",
+  },
 ];
 
 function SectionOptions({
@@ -55,7 +67,21 @@ export default async function UsersPage() {
   const [users, departments] = await Promise.all([
     prisma.user.findMany({
       orderBy: [{ role: "asc" }, { fullName: "asc" }],
-      include: { department: true, section: true },
+      include: {
+        department: true,
+        section: true,
+        _count: {
+          select: {
+            createdTasks: true,
+            completedTasks: true,
+            assignments: true,
+            workLogs: true,
+            attachments: true,
+            schedules: true,
+            scheduleAssignments: true,
+          },
+        },
+      },
     }),
     prisma.department.findMany({
       orderBy: { name: "asc" },
@@ -126,8 +152,20 @@ export default async function UsersPage() {
             </td>
           </tr>
         ) : (
-          users.map((user) => (
-            <tr key={user.id} className="align-top hover:bg-[#FBF9F5]">
+          users.map((user) => {
+            const hasHistory =
+              user._count.createdTasks > 0 ||
+              user._count.completedTasks > 0 ||
+              user._count.assignments > 0 ||
+              user._count.workLogs > 0 ||
+              user._count.attachments > 0 ||
+              user._count.schedules > 0 ||
+              user._count.scheduleAssignments > 0;
+            const blockedReason = hasHistory
+              ? "این کاربر دارای سابقه کار، گزارش، پیوست یا زمان بندی است و قابل حذف نیست. برای قطع دسترسی از دکمه ویرایش، تیک «حساب فعال است» را بردارید."
+              : undefined;
+            return (
+              <tr key={user.id} className="align-top hover:bg-[#FBF9F5]">
               <td className="px-4 py-3 text-sm font-medium text-text">{user.fullName}</td>
               <td className="px-4 py-3 text-sm text-text/70" dir="ltr">
                 {toFa(user.personnelCode)}
@@ -254,10 +292,20 @@ export default async function UsersPage() {
                       </ActionForm>
                     </EditDialog>
                   ) : null}
+                  {user.role !== "SUPERUSER" ? (
+                    <DeleteButton
+                      id={user.id}
+                      action={deleteUserAction}
+                      title={`حذف ${user.fullName}`}
+                      message={`حساب کاربری «${user.fullName}» برای همیشه حذف شود؟`}
+                      blockedReason={blockedReason}
+                    />
+                  ) : null}
                 </div>
               </td>
             </tr>
-          ))
+            );
+          })
         )}
       </Table>
     </div>

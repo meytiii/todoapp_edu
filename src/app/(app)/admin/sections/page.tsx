@@ -1,8 +1,14 @@
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/auth";
+import { ROLE_LABELS, requireRole } from "@/lib/auth";
 import { toFa } from "@/lib/jalali";
-import { createSectionAction, toggleSectionAction, updateSectionAction } from "@/actions/admin";
+import {
+  createSectionAction,
+  deleteSectionAction,
+  toggleSectionAction,
+  updateSectionAction,
+} from "@/actions/admin";
 import { ActionForm } from "@/components/action-form";
+import { DeleteButton } from "@/components/confirm-button";
 import { EditDialog } from "@/components/edit-dialog";
 import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
@@ -17,39 +23,49 @@ export default async function SectionsPage() {
       include: {
         department: true,
         users: {
-          where: { role: "SECTION_HEAD", isActive: true },
-          select: { id: true, fullName: true },
+          where: { role: { in: ["SECTION_HEAD", "DEPARTMENT_HEAD"] }, isActive: true },
+          select: { id: true, fullName: true, role: true },
+          orderBy: { role: "asc" },
           take: 1,
         },
-        _count: { select: { users: true } },
+        _count: { select: { users: true, tasks: true, schedules: true } },
       },
     }),
     prisma.department.findMany({ orderBy: { name: "asc" } }),
     prisma.user.findMany({
-      where: { isActive: true, role: "SECTION_HEAD" },
+      where: { isActive: true, role: { in: ["SECTION_HEAD", "DEPARTMENT_HEAD"] } },
       include: {
         department: { select: { name: true } },
         section: { select: { name: true } },
       },
-      orderBy: { fullName: "asc" },
+      orderBy: [{ role: "asc" }, { fullName: "asc" }],
     }),
   ]);
 
-  const userOptions = users.map((user) => ({
-    value: user.id,
-    label: user.fullName,
-    description: user.section
+  const toHeadOption = (user: (typeof users)[number]) => {
+    const roleText = ROLE_LABELS[user.role];
+    const scopeText = user.section
       ? `بخش فعلی: ${user.section.name}${user.department ? ` (${user.department.name})` : ""}`
-      : "بدون بخش",
-  }));
+      : user.department
+        ? `اداره: ${user.department.name}`
+        : "بدون بخش";
+    return {
+      value: user.id,
+      label: user.fullName,
+      description: `${roleText} · ${scopeText}`,
+    };
+  };
+  const availableCreateOptions = users.filter((user) => !user.sectionId).map(toHeadOption);
   const emptyHeadMessage =
-    users.length === 0 ? "کاربری با نقش کارشناس مسئول ثبت نشده است." : "موردی یافت نشد.";
+    availableCreateOptions.length === 0
+      ? "مدیر بخش بدون سمت یافت نشد."
+      : "موردی یافت نشد.";
 
   return (
     <div>
       <PageHeader
         title="بخش ها"
-        description="هر بخش زیرمجموعه یک اداره است و توسط یک کارشناس مسئول مدیریت می شود."
+        description="هر بخش زیرمجموعه یک اداره است و توسط یک کارشناس مسئول یا رئیس اداره مدیریت می شود."
         bannerSrc="/images/sections.webp"
       />
 
@@ -78,18 +94,18 @@ export default async function SectionsPage() {
             </div>
             <div>
               <label className={label} htmlFor="section-head">
-                کارشناس مسئول
+                مدیر بخش
               </label>
               <Select
                 id="section-head"
                 name="headUserId"
                 searchable
-                searchPlaceholder="جستجوی نام کارشناس مسئول..."
+                searchPlaceholder="جستجوی نام کارشناس مسئول یا رئیس اداره..."
                 emptyMessage={emptyHeadMessage}
-                placeholder="انتخاب کارشناس مسئول"
+                placeholder="انتخاب مدیر بخش"
                 options={[
                   { value: "", label: "انتخاب نشده (بعدا تعیین شود)" },
-                  ...userOptions,
+                  ...availableCreateOptions,
                 ]}
               />
             </div>
@@ -97,7 +113,7 @@ export default async function SectionsPage() {
         </ActionForm>
       </div>
 
-      <Table head={["نام بخش", "اداره", "کارشناس مسئول", "کاربران", "وضعیت", "عملیات"]}>
+      <Table head={["نام بخش", "اداره", "مدیر بخش", "کاربران", "وضعیت", "عملیات"]}>
         {sections.length === 0 ? (
           <tr>
             <td colSpan={6} className="px-4 py-10 text-center text-sm text-text/50">
@@ -107,6 +123,28 @@ export default async function SectionsPage() {
         ) : (
           sections.map((section) => {
             const currentHead = section.users[0] ?? null;
+            const blockedReason =
+              section._count.users > 0
+                ? `این بخش دارای ${toFa(section._count.users)} کاربر است و قابل حذف نیست. ابتدا کاربران بخش را منتقل کنید یا بخش را غیرفعال کنید.`
+                : section._count.tasks > 0 || section._count.schedules > 0
+                  ? `برای این بخش ${toFa(section._count.tasks)} کار و ${toFa(section._count.schedules)} زمان بندی ثبت شده است و قابل حذف نیست. می توانید آن را غیرفعال کنید.`
+                  : undefined;
+            const currentHeadUser = currentHead
+              ? users.find((user) => user.id === currentHead.id) ?? null
+              : null;
+            const editHeadOptions = [
+              { value: "", label: "انتخاب نشده (حذف مدیر بخش)" },
+              ...(currentHeadUser ? [toHeadOption(currentHeadUser)] : []),
+              ...users
+                .filter(
+                  (user) =>
+                    !user.sectionId &&
+                    (user.role !== "DEPARTMENT_HEAD" ||
+                      !user.departmentId ||
+                      user.departmentId === section.departmentId),
+                )
+                .map(toHeadOption),
+            ];
             return (
               <tr key={section.id} className="hover:bg-[#FBF9F5]">
                 <td className="px-4 py-3 text-sm font-medium text-text">{section.name}</td>
@@ -164,26 +202,29 @@ export default async function SectionsPage() {
                           </div>
                           <div>
                             <label className={label} htmlFor={`section-head-${section.id}`}>
-                              کارشناس مسئول
+                              مدیر بخش
                             </label>
                             <Select
                               id={`section-head-${section.id}`}
                               name="headUserId"
                               defaultValue={currentHead?.id ?? ""}
                               searchable
-                              searchPlaceholder="جستجوی نام کارشناس مسئول..."
+                              searchPlaceholder="جستجوی نام کارشناس مسئول یا رئیس اداره..."
                               emptyMessage={emptyHeadMessage}
-                              placeholder="انتخاب کارشناس مسئول"
-                              options={
-                                currentHead
-                                  ? userOptions
-                                  : [{ value: "", label: "انتخاب نشده" }, ...userOptions]
-                              }
+                              placeholder="انتخاب مدیر بخش"
+                              options={editHeadOptions}
                             />
                           </div>
                         </div>
                       </ActionForm>
                     </EditDialog>
+                    <DeleteButton
+                      id={section.id}
+                      action={deleteSectionAction}
+                      title={`حذف ${section.name}`}
+                      message={`بخش «${section.name}» برای همیشه حذف شود؟`}
+                      blockedReason={blockedReason}
+                    />
                   </div>
                 </td>
               </tr>

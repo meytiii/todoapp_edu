@@ -45,6 +45,8 @@ enum NotificationType {
   WORK_LOG
   TASK_COMPLETED
   TASK_OVERDUE
+  TASK_DUE_SOON
+  TASK_UPDATED
 }
 
 model Department {
@@ -83,8 +85,9 @@ model User {
   role          Role
   departmentId  String?
   sectionId     String?
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
+  isActive           Boolean  @default(true)
+  notifyTokenVersion Int      @default(1)
+  createdAt          DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   department         Department?       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
@@ -114,7 +117,8 @@ model Task {
   sectionId        String?
   creatorId        String
   completedAt      DateTime?
-  completedById    String?
+  completedById     String?
+  dueSoonNotifiedAt DateTime?
   overdueNotifiedAt DateTime?
   scheduleId       String?
   occurrenceDate   DateTime?
@@ -233,12 +237,14 @@ model Notification {
   type      NotificationType
   title     String
   body      String
-  taskId    String?
-  isRead    Boolean          @default(false)
-  createdAt DateTime         @default(now())
+  taskId             String?
+  isRead             Boolean          @default(false)
+  desktopDeliveredAt DateTime?
+  createdAt          DateTime         @default(now())
 
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   task Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead, createdAt])
+  @@index([userId, desktopDeliveredAt, createdAt])
 }
