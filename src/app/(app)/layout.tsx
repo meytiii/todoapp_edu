@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell
       logoSrc={getLogoSrc()}
       unread={unread}
+      serverNow={Date.now()}
       user={{
         fullName: user.fullName,
         personnelCode: user.personnelCode,

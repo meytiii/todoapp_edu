@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { JALALI_MONTHS, WEEKDAYS, jalaliParts, persianWeekday, toFa } from "@/lib/jalali";
 
 const TZ = "Asia/Tehran";
@@ -26,12 +26,18 @@ function tehranNow(date: Date) {
   };
 }
 
-export function LiveClock({ className = "" }: { className?: string }) {
-  // Rendered on the client only: the server's clock and the browser's are not the same instant.
+export function LiveClock({ serverNow, className = "" }: { serverNow: number; className?: string }) {
+  // The server's clock wins: a workstation whose clock is hours off still shows the same time
+  // as everyone else, and the offset is re-taken whenever the layout re-renders.
+  const offset = useRef(serverNow - Date.now());
   const [now, setNow] = useState<ReturnType<typeof tehranNow> | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(tehranNow(new Date()));
+    offset.current = serverNow - Date.now();
+  }, [serverNow]);
+
+  useEffect(() => {
+    const tick = () => setNow(tehranNow(new Date(Date.now() + offset.current)));
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);

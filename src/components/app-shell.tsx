@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CalendarClock,
@@ -70,16 +70,71 @@ export function AppShell({
   user,
   unread,
   logoSrc,
+  serverNow,
   children,
 }: {
   user: ShellUser;
   unread: number;
   logoSrc: string | null;
+  /** Server clock in ms; the client keeps its own offset so every user shows the same time. */
+  serverNow: number;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [liveUnread, setLiveUnread] = useState(unread);
+  const seenIdsRef = useRef<Set<string> | null>(null);
   const pathname = usePathname();
-  const items = navItems(user, unread);
+  const router = useRouter();
+  const items = navItems(user, liveUnread);
+
+  useEffect(() => {
+    setLiveUnread(unread);
+  }, [unread]);
+
+  useEffect(() => {
+    if (user.role === "SUPERUSER") return;
+    let active = true;
+
+    async function pollNotifications() {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/notifications/feed", { cache: "no-store" });
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as {
+          unreadCount?: number;
+          latestUnread?: { id: string; title: string; body: string; taskId: string | null }[];
+        };
+        if (typeof data.unreadCount === "number") {
+          setLiveUnread(data.unreadCount);
+        }
+        const list = Array.isArray(data.latestUnread) ? data.latestUnread : [];
+        if (seenIdsRef.current === null) {
+          seenIdsRef.current = new Set(list.map((item) => item.id));
+          return;
+        }
+        for (const item of list) {
+          if (seenIdsRef.current.has(item.id)) continue;
+          seenIdsRef.current.add(item.id);
+          if ("Notification" in window && Notification.permission === "granted") {
+            const toast = new Notification(`برمک | ${item.title}`, { body: item.body });
+            toast.onclick = () => {
+              window.focus();
+              router.push(item.taskId ? `/tasks/${item.taskId}` : "/notifications");
+            };
+          }
+        }
+      } catch {
+        // Ignore transient offline/LAN polling errors.
+      }
+    }
+
+    pollNotifications();
+    const timer = setInterval(pollNotifications, 25_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [user.role, router]);
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
@@ -131,7 +186,7 @@ export function AppShell({
         </div>
 
         <div className="border-b border-white/10 px-5 py-3">
-          <LiveClock />
+          <LiveClock serverNow={serverNow} />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-2 py-3">
@@ -212,9 +267,9 @@ export function AppShell({
           </button>
           <Link href="/notifications" className="relative text-text" aria-label="اعلان ها">
             <Bell size={18} />
-            {unread > 0 ? (
+            {liveUnread > 0 ? (
               <span className="absolute -left-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-alarm px-1 text-[0.6875rem] font-bold text-white">
-                {toFa(unread)}
+                {toFa(liveUnread)}
               </span>
             ) : null}
           </Link>
