@@ -58,6 +58,7 @@ export default async function DashboardPage() {
       <PageHeader
         title={title}
         description={`${actor.fullName} · ${actor.departmentName ?? ""}${actor.sectionName ? ` · ${actor.sectionName}` : ""}`}
+        bannerSrc="/images/dashboard.webp"
         actions={
           <Link href="/tasks/new" className={btn.primary}>
             ثبت کار جدید
@@ -75,7 +76,7 @@ export default async function DashboardPage() {
       {actor.role === "SECTION_HEAD" ? (
         <div className="mt-3 rounded-[8px] border border-line bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] text-text">
+            <p className="text-sm text-text">
               کارهای شخصی باز کارشناسان بخش شما: <span className="font-bold">{sectionSolo}</span>
             </p>
             <Link href="/oversight" className={btn.small}>
@@ -87,7 +88,7 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 text-[14px] font-bold text-text">کارهای پیش رو</h2>
+          <h2 className="mb-3 text-base font-bold text-text">کارهای پیش رو</h2>
           {upcoming.length === 0 ? (
             <div className="rounded-[8px] border border-line bg-surface">
               <EmptyState title="کار بازی وجود ندارد" />
@@ -117,7 +118,7 @@ export default async function DashboardPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-[14px] font-bold text-text">هشدار عقب افتادگی کارهای گروهی</h2>
+          <h2 className="mb-3 text-base font-bold text-text">هشدار عقب افتادگی کارهای گروهی</h2>
           {overdueTasks.length === 0 ? (
             <div className="rounded-[8px] border border-line bg-surface">
               <EmptyState title="کار گروهی عقب افتاده ای وجود ندارد" />

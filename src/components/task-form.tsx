@@ -85,7 +85,7 @@ export function TaskForm({
           ) : (
             <>
               <input type="hidden" name="type" value={type} />
-              <p className="rounded-[6px] border border-line bg-head px-3 py-2 text-[13px] text-text">
+              <p className="rounded-[6px] border border-line bg-head px-3 py-2 text-sm text-text">
                 {type === "GROUP" ? "گروهی" : "شخصی"}
               </p>
             </>
@@ -170,9 +170,9 @@ export function TaskForm({
             name="attachments"
             type="file"
             multiple
-            className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[12px] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[12px] file:text-text"
+            className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[0.8125rem] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[0.8125rem] file:text-text"
           />
-          <p className="mt-1 text-[12px] text-text/50">حداکثر حجم هر فایل ۲۰ مگابایت.</p>
+          <p className="mt-1 text-[0.8125rem] text-text/50">حداکثر حجم هر فایل ۲۰ مگابایت.</p>
         </div>
       </div>
     </ActionForm>

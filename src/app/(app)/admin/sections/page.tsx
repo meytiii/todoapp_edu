@@ -54,7 +54,7 @@ export default async function SectionsPage() {
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
-        <h2 className="mb-4 text-[14px] font-bold text-text">ثبت بخش جدید</h2>
+        <h2 className="mb-4 text-base font-bold text-text">ثبت بخش جدید</h2>
         <ActionForm action={createSectionAction} submitLabel="ثبت بخش" className="max-w-3xl">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
@@ -100,7 +100,7 @@ export default async function SectionsPage() {
       <Table head={["نام بخش", "اداره", "کارشناس مسئول", "کاربران", "وضعیت", "عملیات"]}>
         {sections.length === 0 ? (
           <tr>
-            <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-text/50">
+            <td colSpan={6} className="px-4 py-10 text-center text-sm text-text/50">
               موردی ثبت نشده است.
             </td>
           </tr>
@@ -109,15 +109,15 @@ export default async function SectionsPage() {
             const currentHead = section.users[0] ?? null;
             return (
               <tr key={section.id} className="hover:bg-[#FBF9F5]">
-                <td className="px-4 py-3 text-[13px] font-medium text-text">{section.name}</td>
-                <td className="px-4 py-3 text-[13px] text-text/60">{section.department.name}</td>
-                <td className="px-4 py-3 text-[13px] text-text">
+                <td className="px-4 py-3 text-sm font-medium text-text">{section.name}</td>
+                <td className="px-4 py-3 text-sm text-text/60">{section.department.name}</td>
+                <td className="px-4 py-3 text-sm text-text">
                   {currentHead ? currentHead.fullName : <NeutralBadge>تعیین نشده</NeutralBadge>}
                 </td>
-                <td className="px-4 py-3 text-[13px] text-text">{toFa(section._count.users)}</td>
+                <td className="px-4 py-3 text-sm text-text">{toFa(section._count.users)}</td>
                 <td className="px-4 py-3">
                   {section.isActive ? (
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
+                    <span className="inline-flex h-[24px] items-center rounded-full bg-ink px-2.5 text-[0.8125rem] text-white">
                       فعال
                     </span>
                   ) : (

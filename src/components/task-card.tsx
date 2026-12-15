@@ -27,8 +27,8 @@ export function TaskCard({ task }: { task: TaskCardData }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-[14px] font-medium text-text">{task.title}</h3>
-          <span className="inline-flex h-[22px] items-center rounded-full border border-line bg-head px-2 text-[12px] text-text/70">
+          <h3 className="text-base font-medium text-text">{task.title}</h3>
+          <span className="inline-flex h-[24px] items-center rounded-full border border-line bg-head px-2.5 text-[0.8125rem] text-text/70">
             {task.type === "GROUP" ? "گروهی" : "شخصی"}
           </span>
           {task.overdue ? <OverdueBadge /> : null}
@@ -39,7 +39,7 @@ export function TaskCard({ task }: { task: TaskCardData }) {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-text/55">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.8125rem] text-text/55">
         <span className="flex items-center gap-1">
           <CalendarDays size={13} className="text-text/40" aria-hidden />
           مهلت: {formatJalali(task.dueDate)}

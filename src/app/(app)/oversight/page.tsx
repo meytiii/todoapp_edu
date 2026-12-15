@@ -87,15 +87,15 @@ export default async function OversightPage() {
             return (
               <tr key={task.id} className="hover:bg-[#FBF9F5]">
                 <td className="px-4 py-3">
-                  <Link href={`/tasks/${task.id}`} className="text-[13px] font-medium text-text hover:underline">
+                  <Link href={`/tasks/${task.id}`} className="text-sm font-medium text-text hover:underline">
                     {task.title}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-[13px] text-text/70">{owner.fullName}</td>
-                <td className="px-4 py-3 text-[13px] text-text/60">{owner.section?.name ?? "—"}</td>
-                <td className="px-4 py-3 text-[13px] text-text/70">{STATUS_LABELS[task.status]}</td>
-                <td className="px-4 py-3 text-[13px] text-text/70">{PRIORITY_LABELS[task.priority]}</td>
-                <td className="px-4 py-3 text-[13px] text-text/70">
+                <td className="px-4 py-3 text-sm text-text/70">{owner.fullName}</td>
+                <td className="px-4 py-3 text-sm text-text/60">{owner.section?.name ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-text/70">{STATUS_LABELS[task.status]}</td>
+                <td className="px-4 py-3 text-sm text-text/70">{PRIORITY_LABELS[task.priority]}</td>
+                <td className="px-4 py-3 text-sm text-text/70">
                   <span className="flex items-center gap-2">
                     {formatJalali(task.dueDate)}
                     {isOverdue(task) ? <OverdueBadge /> : null}
@@ -107,11 +107,11 @@ export default async function OversightPage() {
         </Table>
       )}
 
-      <p className="mt-4 text-[12px] text-text/45">
+      <p className="mt-4 text-[0.8125rem] text-text/45">
         مجموع {toFa(soloTasks.length)} کار شخصی در این نما نمایش داده شده است.
       </p>
       {isSectionHead ? (
-        <p className="mt-1 flex items-center gap-2 text-[12px] text-text/45">
+        <p className="mt-1 flex items-center gap-2 text-[0.8125rem] text-text/45">
           <NeutralBadge>فقط خواندنی</NeutralBadge>
           ویرایش کارهای شخصی کارشناسان فقط توسط خودشان یا رئیس واحد انجام می شود.
         </p>

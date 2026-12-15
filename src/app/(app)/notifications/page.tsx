@@ -21,6 +21,7 @@ export default async function NotificationsPage() {
       <PageHeader
         title="اعلان ها"
         description="رویدادهای کارهای گروهی شما."
+        bannerSrc="/images/notifications.webp"
         actions={
           unread > 0 ? (
             <form action={markAllNotificationsReadAction}>
@@ -47,14 +48,14 @@ export default async function NotificationsPage() {
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="flex items-center gap-2 text-[13px] font-medium text-text">
+                  <p className="flex items-center gap-2 text-sm font-medium text-text">
                     {!notification.isRead ? (
                       <span className="h-2 w-2 rounded-full bg-gold" aria-label="خوانده نشده" />
                     ) : null}
                     {notification.title}
                   </p>
-                  <p className="mt-1 text-[12px] text-text/60">{notification.body}</p>
-                  <p className="mt-1 text-[11px] text-text/40">
+                  <p className="mt-1 text-[0.8125rem] text-text/60">{notification.body}</p>
+                  <p className="mt-1 text-xs text-text/40">
                     {formatJalaliDateTime(notification.createdAt)}
                   </p>
                 </div>

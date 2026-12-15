@@ -52,20 +52,20 @@ export function AssigneePicker({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="جستجوی نام یا بخش"
-        className="mb-2 w-full rounded-[6px] border border-line bg-surface px-3 py-2 text-[13px] text-text placeholder:text-text/35 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+        className="mb-2 w-full rounded-[6px] border border-line bg-surface px-3 py-2 text-sm text-text placeholder:text-text/35 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
         aria-label="جستجوی افراد"
       />
       <div className="max-h-[260px] overflow-y-auto rounded-[6px] border border-line bg-surface p-2">
         {groups.size === 0 ? (
-          <p className="px-2 py-3 text-[12px] text-text/50">فردی برای انتخاب وجود ندارد.</p>
+          <p className="px-2 py-3 text-[0.8125rem] text-text/50">فردی برای انتخاب وجود ندارد.</p>
         ) : (
           [...groups.entries()].map(([section, members]) => (
             <div key={section} className="mb-2 last:mb-0">
-              <p className="px-1 py-1 text-[11px] font-medium text-text/45">{section}</p>
+              <p className="px-1 py-1 text-xs font-medium text-text/45">{section}</p>
               <ul>
                 {members.map((person) => (
                   <li key={person.id}>
-                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] px-1.5 py-1.5 text-[13px] hover:bg-hover">
+                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] px-1.5 py-1.5 text-sm hover:bg-hover">
                       <span className="flex items-center gap-2">
                         <input
                           type={single ? "radio" : "checkbox"}
@@ -76,7 +76,7 @@ export function AssigneePicker({
                         />
                         <span className="text-text">{person.fullName}</span>
                       </span>
-                      <span className="text-[11px] text-text/45">{ROLE_LABELS[person.role]}</span>
+                      <span className="text-xs text-text/45">{ROLE_LABELS[person.role]}</span>
                     </label>
                   </li>
                 ))}
@@ -85,7 +85,7 @@ export function AssigneePicker({
           ))
         )}
       </div>
-      {hint ? <p className="mt-1.5 text-[12px] text-text/50">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-[0.8125rem] text-text/50">{hint}</p> : null}
     </div>
   );
 }

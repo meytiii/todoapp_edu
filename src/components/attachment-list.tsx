@@ -13,7 +13,7 @@ export function AttachmentList({
         <li key={attachment.id}>
           <a
             href={`/api/attachments/${attachment.id}`}
-            className="inline-flex items-center gap-2 text-[12px] text-text/70 underline-offset-2 hover:text-text hover:underline"
+            className="inline-flex items-center gap-2 text-[0.8125rem] text-text/70 underline-offset-2 hover:text-text hover:underline"
           >
             <Paperclip size={13} className="text-text/40" aria-hidden />
             {attachment.originalName}

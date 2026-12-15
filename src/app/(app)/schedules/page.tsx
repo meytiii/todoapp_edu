@@ -37,6 +37,7 @@ export default async function SchedulesPage() {
       <PageHeader
         title="زمان بندی ها"
         description="کارهای تکرارشونده شمسی. نمونه های کار به صورت خودکار ساخته می شوند و تکرار نمی شوند."
+        bannerSrc="/images/schedules.webp"
         actions={
           <Link href="/schedules/new" className={btn.primary}>
             زمان بندی جدید
@@ -60,17 +61,17 @@ export default async function SchedulesPage() {
         <Table head={["عنوان", "نوع", "تکرار", "شروع", "اعضا", "نمونه ها", "وضعیت", "عملیات"]}>
           {schedules.map((schedule) => (
             <tr key={schedule.id} className="hover:bg-[#FBF9F5]">
-              <td className="px-4 py-3 text-[13px] font-medium text-text">{schedule.title}</td>
-              <td className="px-4 py-3 text-[13px] text-text/70">{TYPE_LABELS[schedule.type]}</td>
-              <td className="px-4 py-3 text-[13px] text-text/70">{recurrenceLabel(schedule)}</td>
-              <td className="px-4 py-3 text-[13px] text-text/70">{formatJalali(schedule.startDate)}</td>
-              <td className="px-4 py-3 text-[13px] text-text/70">
+              <td className="px-4 py-3 text-sm font-medium text-text">{schedule.title}</td>
+              <td className="px-4 py-3 text-sm text-text/70">{TYPE_LABELS[schedule.type]}</td>
+              <td className="px-4 py-3 text-sm text-text/70">{recurrenceLabel(schedule)}</td>
+              <td className="px-4 py-3 text-sm text-text/70">{formatJalali(schedule.startDate)}</td>
+              <td className="px-4 py-3 text-sm text-text/70">
                 {toFa(schedule.assignees.length)} نفر
               </td>
-              <td className="px-4 py-3 text-[13px] text-text/70">{toFa(schedule._count.tasks)}</td>
+              <td className="px-4 py-3 text-sm text-text/70">{toFa(schedule._count.tasks)}</td>
               <td className="px-4 py-3">
                 {schedule.isActive ? (
-                  <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
+                  <span className="inline-flex h-[24px] items-center rounded-full bg-ink px-2.5 text-[0.8125rem] text-white">
                     فعال
                   </span>
                 ) : (
@@ -86,7 +87,7 @@ export default async function SchedulesPage() {
                     </button>
                   </form>
                 ) : (
-                  <span className="text-[12px] text-text/35">—</span>
+                  <span className="text-[0.8125rem] text-text/35">—</span>
                 )}
               </td>
             </tr>

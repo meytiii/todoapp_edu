@@ -80,20 +80,20 @@ export function WorkLogItem({
     <li className="rounded-[8px] border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-head text-[11px] font-bold text-text">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-head text-xs font-bold text-text">
             {authorName.slice(0, 1)}
           </span>
-          <span className="text-[13px] font-medium text-text">{authorName}</span>
-          <span className="text-[12px] text-text/45">{createdAtLabel}</span>
+          <span className="text-sm font-medium text-text">{authorName}</span>
+          <span className="text-[0.8125rem] text-text/45">{createdAtLabel}</span>
         </div>
         <div className="flex items-center gap-2">
           {locked ? (
-            <span className="flex items-center gap-1 text-[11px] text-text/40">
+            <span className="flex items-center gap-1 text-xs text-text/40">
               <Lock size={12} aria-hidden />
               قفل شده
             </span>
           ) : canEdit ? (
-            <span className="text-[11px] text-gold">
+            <span className="text-xs text-gold">
               {toFa(minutesLeft)} دقیقه تا پایان بازه ویرایش
             </span>
           ) : null}
@@ -105,7 +105,7 @@ export function WorkLogItem({
               </button>
               <button
                 type="button"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-alarm bg-surface px-3 text-[12px] font-medium text-alarm transition-colors hover:bg-alarm hover:text-white disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-alarm bg-surface px-3 text-[0.8125rem] font-medium text-alarm transition-colors hover:bg-alarm hover:text-white disabled:opacity-50"
                 onClick={remove}
                 disabled={busy}
               >
@@ -144,13 +144,13 @@ export function WorkLogItem({
           </div>
         </div>
       ) : (
-        <p className="mt-2 whitespace-pre-wrap text-[13px] leading-7 text-text">{body}</p>
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-text">{body}</p>
       )}
 
-      {updatedLabel ? <p className="mt-2 text-[11px] text-text/40">ویرایش شده: {updatedLabel}</p> : null}
+      {updatedLabel ? <p className="mt-2 text-xs text-text/40">ویرایش شده: {updatedLabel}</p> : null}
       <AttachmentList attachments={attachments} />
       {error ? (
-        <p role="alert" className="mt-2 text-[12px] text-alarm">
+        <p role="alert" className="mt-2 text-[0.8125rem] text-alarm">
           {error}
         </p>
       ) : null}

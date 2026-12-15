@@ -59,7 +59,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div>
-      <Link href="/tasks" className="mb-4 inline-flex items-center gap-1 text-[12px] text-text/50 hover:text-text">
+      <Link href="/tasks" className="mb-4 inline-flex items-center gap-1 text-[0.8125rem] text-text/50 hover:text-text">
         <ArrowRight size={13} aria-hidden />
         بازگشت به کارها
       </Link>
@@ -68,8 +68,8 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[20px] font-bold text-text">{task.title}</h1>
-              <span className="inline-flex h-[22px] items-center rounded-full border border-line bg-head px-2 text-[12px] text-text/70">
+              <h1 className="text-[1.375rem] font-bold text-text">{task.title}</h1>
+              <span className="inline-flex h-[24px] items-center rounded-full border border-line bg-head px-2.5 text-[0.8125rem] text-text/70">
                 {TYPE_LABELS[task.type]}
               </span>
               {overdue ? <OverdueBadge /> : null}
@@ -86,31 +86,31 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
           ) : null}
         </div>
 
-        <dl className="mt-5 grid gap-x-6 gap-y-2 border-t border-line pt-4 text-[13px] sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-5 grid gap-x-6 gap-y-2 border-t border-line pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <dt className="text-[12px] text-text/45">مهلت انجام</dt>
+            <dt className="text-[0.8125rem] text-text/45">مهلت انجام</dt>
             <dd className="text-text">{formatJalali(task.dueDate)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-text/45">بخش</dt>
+            <dt className="text-[0.8125rem] text-text/45">بخش</dt>
             <dd className="text-text">{task.section?.name ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-text/45">ایجاد کننده</dt>
+            <dt className="text-[0.8125rem] text-text/45">ایجاد کننده</dt>
             <dd className="text-text">{task.creator.fullName}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-text/45">تاریخ ایجاد</dt>
+            <dt className="text-[0.8125rem] text-text/45">تاریخ ایجاد</dt>
             <dd className="text-text">{formatJalaliDateTime(task.createdAt)}</dd>
           </div>
           {task.status === "COMPLETED" ? (
             <>
               <div>
-                <dt className="text-[12px] text-text/45">تکمیل توسط</dt>
+                <dt className="text-[0.8125rem] text-text/45">تکمیل توسط</dt>
                 <dd className="text-text">{task.completedBy?.fullName ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-[12px] text-text/45">تاریخ تکمیل</dt>
+                <dt className="text-[0.8125rem] text-text/45">تاریخ تکمیل</dt>
                 <dd className="text-text">{formatJalaliDateTime(task.completedAt)}</dd>
               </div>
             </>
@@ -156,16 +156,16 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section className="rounded-[8px] border border-line bg-surface p-5">
-            <h2 className="mb-2 text-[14px] font-bold text-text">شرح کار</h2>
-            <p className="whitespace-pre-wrap text-[13px] leading-7 text-text">{task.description}</p>
+            <h2 className="mb-2 text-base font-bold text-text">شرح کار</h2>
+            <p className="whitespace-pre-wrap text-sm leading-7 text-text">{task.description}</p>
             <AttachmentList attachments={task.attachments} />
           </section>
 
           {task.type === "GROUP" ? (
             <section className="rounded-[8px] border border-line bg-surface p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[14px] font-bold text-text">گزارش اقدامات و زحمات</h2>
-                <span className="text-[12px] text-text/45">{toFa(task.workLogs.length)} گزارش</span>
+                <h2 className="text-base font-bold text-text">گزارش اقدامات و زحمات</h2>
+                <span className="text-[0.8125rem] text-text/45">{toFa(task.workLogs.length)} گزارش</span>
               </div>
 
               {caps.addWorkLog ? (
@@ -184,14 +184,14 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
                       name="attachments"
                       type="file"
                       multiple
-                      className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[12px] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[12px] file:text-text"
+                      className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[0.8125rem] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[0.8125rem] file:text-text"
                     />
                   </div>
                 </ActionForm>
               ) : null}
 
               {task.workLogs.length === 0 ? (
-                <p className="rounded-[6px] border border-dashed border-line px-4 py-6 text-center text-[12px] text-text/45">
+                <p className="rounded-[6px] border border-dashed border-line px-4 py-6 text-center text-[0.8125rem] text-text/45">
                   هنوز گزارشی ثبت نشده است.
                 </p>
               ) : (
@@ -228,7 +228,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
         <div className="space-y-6">
           <section className="rounded-[8px] border border-line bg-surface p-5">
-            <h2 className="mb-3 flex items-center gap-2 text-[14px] font-bold text-text">
+            <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-text">
               <Users size={15} aria-hidden />
               {task.type === "GROUP" ? "اعضای کار گروهی" : "مسئول کار"}
             </h2>
@@ -236,14 +236,14 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
               {task.assignees.map((assignee) => (
                 <li key={assignee.userId} className="flex items-center justify-between gap-2 py-2">
                   <div>
-                    <p className="text-[13px] text-text">{assignee.user.fullName}</p>
-                    <p className="text-[11px] text-text/45">
+                    <p className="text-sm text-text">{assignee.user.fullName}</p>
+                    <p className="text-xs text-text/45">
                       {ROLE_LABELS[assignee.user.role]}
                       {assignee.user.section ? ` · ${assignee.user.section.name}` : ""}
                     </p>
                   </div>
                   {task.type === "GROUP" ? (
-                    <span className="text-[11px] text-text/45">
+                    <span className="text-xs text-text/45">
                       {toFa(contributions.get(assignee.user.id)?.count ?? 0)} گزارش
                     </span>
                   ) : null}
@@ -273,12 +273,12 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
           {task.type === "GROUP" && contributions.size > 0 ? (
             <section className="rounded-[8px] border border-line bg-surface p-5">
-              <h2 className="mb-3 text-[14px] font-bold text-text">سهم اعضا</h2>
+              <h2 className="mb-3 text-base font-bold text-text">سهم اعضا</h2>
               <ul className="divide-y divide-line">
                 {[...contributions.entries()].map(([userId, value]) => (
-                  <li key={userId} className="flex items-center justify-between gap-2 py-2 text-[13px]">
+                  <li key={userId} className="flex items-center justify-between gap-2 py-2 text-sm">
                     <span className="text-text">{value.name}</span>
-                    <span className="text-[12px] text-text/50">
+                    <span className="text-[0.8125rem] text-text/50">
                       {toFa(value.count)} گزارش · آخرین {formatJalaliDateTime(value.last)}
                     </span>
                   </li>

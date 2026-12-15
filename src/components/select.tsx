@@ -22,7 +22,7 @@ function normalizeFa(text: string) {
 }
 
 const triggerClass =
-  "flex h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-line bg-surface px-3 text-[13px] text-text transition-colors hover:bg-hover focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "flex h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-line bg-surface px-3 text-sm text-text transition-colors hover:bg-hover focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * RTL listbox replacing the native <select> everywhere in the app.
@@ -283,7 +283,7 @@ export function Select({
                       }}
                       placeholder={searchPlaceholder}
                       aria-label={searchPlaceholder}
-                      className="h-[34px] w-full rounded-[6px] border border-line bg-ivory/60 pr-8 pl-2.5 text-[13px] text-text placeholder:text-text/40 focus:border-gold focus:bg-surface focus:outline-none focus:ring-2 focus:ring-gold/30"
+                      className="h-[34px] w-full rounded-[6px] border border-line bg-ivory/60 pr-8 pl-2.5 text-sm text-text placeholder:text-text/40 focus:border-gold focus:bg-surface focus:outline-none focus:ring-2 focus:ring-gold/30"
                     />
                   </div>
                 </div>
@@ -291,7 +291,7 @@ export function Select({
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {filteredOptions.length === 0 ? (
-                  <p className="px-3 py-3 text-center text-[12px] text-text/50">{emptyMessage}</p>
+                  <p className="px-3 py-3 text-center text-[0.8125rem] text-text/50">{emptyMessage}</p>
                 ) : (
                   filteredOptions.map((option, index) => (
                     <button
@@ -304,7 +304,7 @@ export function Select({
                       disabled={option.disabled}
                       onMouseEnter={() => setActive(index)}
                       onClick={() => choose(option)}
-                      className={`flex w-full cursor-pointer items-center gap-2 border-b border-line px-3 py-2 text-start text-[13px] text-text transition-colors last:border-b-0 ${
+                      className={`flex w-full cursor-pointer items-center gap-2 border-b border-line px-3 py-2 text-start text-sm text-text transition-colors last:border-b-0 ${
                         index === active ? "bg-head" : ""
                       } ${option.value === current ? "font-bold" : ""} ${
                         option.disabled ? "cursor-not-allowed opacity-45" : ""
@@ -312,7 +312,7 @@ export function Select({
                     >
                       <span className="min-w-0 flex-1 truncate text-start">{option.label}</span>
                       {option.description ? (
-                        <span className="shrink-0 text-[11px] text-text/45">{option.description}</span>
+                        <span className="shrink-0 text-xs text-text/45">{option.description}</span>
                       ) : null}
                     </button>
                   ))

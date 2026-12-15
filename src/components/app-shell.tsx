@@ -88,13 +88,13 @@ export function AppShell({
       {logoSrc ? (
         <LogoMark src={logoSrc} className="h-8 w-8 text-gold" />
       ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-gold/70 text-[15px] font-bold text-gold">
+        <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-gold/70 text-base font-bold text-gold">
           ه
         </span>
       )}
       <div className="leading-tight">
-        <p className="text-[13px] font-bold text-white">برمک</p>
-        <p className="text-[11px] text-white/50">برنامه ریزی و مدیریت کارها</p>
+        <p className="text-sm font-bold text-white">برمک</p>
+        <p className="text-xs text-white/50">برنامه ریزی و مدیریت کارها</p>
       </div>
     </div>
   );
@@ -120,10 +120,10 @@ export function AppShell({
         </div>
 
         <div className="border-b border-white/10 px-5 py-4">
-          <p className="text-[12px] text-white/50">واحد سازمانی</p>
-          <p className="mt-0.5 text-[13px] text-white">{user.departmentName ?? "بدون اداره"}</p>
+          <p className="text-[0.8125rem] text-white/50">واحد سازمانی</p>
+          <p className="mt-0.5 text-sm text-white">{user.departmentName ?? "بدون اداره"}</p>
           {user.sectionName ? (
-            <p className="text-[12px] text-white/60">{user.sectionName}</p>
+            <p className="text-[0.8125rem] text-white/60">{user.sectionName}</p>
           ) : null}
         </div>
 
@@ -137,7 +137,7 @@ export function AppShell({
                     href={item.href}
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-[13px] transition-colors ${
+                    className={`flex items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-sm transition-colors ${
                       active
                         ? "border-r-2 border-gold bg-white/10 font-medium text-white"
                         : "border-r-2 border-transparent text-white/70 hover:bg-white/5 hover:text-white"
@@ -148,7 +148,7 @@ export function AppShell({
                       {item.label}
                     </span>
                     {item.badge ? (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold text-text">
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-xs font-bold text-text">
                         {toFa(item.badge)}
                       </span>
                     ) : null}
@@ -161,12 +161,12 @@ export function AppShell({
 
         <div className="border-t border-white/10 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[12px] font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[0.8125rem] font-bold text-white">
               {user.fullName.slice(0, 1)}
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-[13px] text-white">{user.fullName}</p>
-              <p className="text-[11px] text-white/50">
+              <p className="truncate text-sm text-white">{user.fullName}</p>
+              <p className="text-xs text-white/50">
                 {user.roleLabel} · کد {toFa(user.personnelCode)}
               </p>
             </div>
@@ -174,7 +174,7 @@ export function AppShell({
           <form action={logoutAction} className="mt-3">
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-white/15 py-1.5 text-[12px] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-white/15 py-1.5 text-[0.8125rem] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <LogOut size={14} />
               خروج از حساب
@@ -196,7 +196,7 @@ export function AppShell({
         <div className="flex items-center justify-between border-b border-line bg-ivory px-4 py-3 lg:hidden">
           <button
             type="button"
-            className="flex items-center gap-2 text-[13px] text-text"
+            className="flex items-center gap-2 text-sm text-text"
             onClick={() => setOpen(true)}
             aria-label="باز کردن منو"
           >
@@ -206,7 +206,7 @@ export function AppShell({
           <Link href="/notifications" className="relative text-text" aria-label="اعلان ها">
             <Bell size={18} />
             {unread > 0 ? (
-              <span className="absolute -left-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-alarm px-1 text-[10px] font-bold text-white">
+              <span className="absolute -left-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-alarm px-1 text-[0.6875rem] font-bold text-white">
                 {toFa(unread)}
               </span>
             ) : null}
@@ -224,7 +224,7 @@ export function BrandMark({ logoSrc }: { logoSrc: string | null }) {
     return <LogoMark src={logoSrc} className="h-24 w-24 text-gold sm:h-28 sm:w-28" />;
   }
   return (
-    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-[8px] border border-gold bg-surface text-[24px] font-bold text-gold sm:h-28 sm:w-28">
+    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-[8px] border border-gold bg-surface text-[1.625rem] font-bold text-gold sm:h-28 sm:w-28">
       <Shield size={42} strokeWidth={1.5} aria-hidden="true" />
     </div>
   );

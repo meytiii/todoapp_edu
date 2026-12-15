@@ -34,12 +34,12 @@ export function ActionForm({
     <form action={formAction} className={className} noValidate>
       {children}
       {state.error ? (
-        <p role="alert" className="mt-3 rounded-[6px] border border-alarm/40 bg-alarm/5 px-3 py-2 text-[12px] text-alarm">
+        <p role="alert" className="mt-3 rounded-[6px] border border-alarm/40 bg-alarm/5 px-3 py-2 text-[0.8125rem] text-alarm">
           {state.error}
         </p>
       ) : null}
       {state.success ? (
-        <p role="status" className="mt-3 rounded-[6px] border border-gold/50 bg-gold/10 px-3 py-2 text-[12px] text-text">
+        <p role="status" className="mt-3 rounded-[6px] border border-gold/50 bg-gold/10 px-3 py-2 text-[0.8125rem] text-text">
           {state.success}
         </p>
       ) : null}

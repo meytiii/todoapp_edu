@@ -18,14 +18,14 @@ export default async function LoginPage() {
       <div className="w-full max-w-[380px]">
         <div className="mb-5 flex flex-col items-center text-center">
           <BrandMark logoSrc={getLogoSrc()} />
-          <h1 className="mt-4 text-[20px] font-bold text-text">برمک</h1>
-          <p className="mt-1 text-[13px] text-text/70">برنامه ریزی و مدیریت کارها</p>
-          <p className="mt-0.5 text-[12px] text-text/50">اداره کل آموزش و پرورش استان همدان</p>
+          <h1 className="mt-4 text-[1.375rem] font-bold text-text">برمک</h1>
+          <p className="mt-1 text-sm text-text/70">برنامه ریزی و مدیریت کارها</p>
+          <p className="mt-0.5 text-[0.8125rem] text-text/50">اداره کل آموزش و پرورش استان همدان</p>
         </div>
 
         <div className="w-full rounded-[8px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(23,23,23,0.04)]">
-          <h2 className="text-[16px] font-bold text-text">ورود به سامانه</h2>
-          <p className="mt-1 text-[12px] text-text/55">با کد پرسنلی و رمز عبور خود وارد شوید.</p>
+          <h2 className="text-lg font-bold text-text">ورود به سامانه</h2>
+          <p className="mt-1 text-[0.8125rem] text-text/55">با کد پرسنلی و رمز عبور خود وارد شوید.</p>
 
           <ActionForm
             action={loginAction}
@@ -64,7 +64,7 @@ export default async function LoginPage() {
           </ActionForm>
         </div>
 
-        <p className="mt-5 text-center text-[12px] text-text/45">
+        <p className="mt-5 text-center text-[0.8125rem] text-text/45">
           دسترسی فقط از شبکه داخلی سازمان. در صورت فراموشی رمز با مدیر سیستم تماس بگیرید.
         </p>
       </div>

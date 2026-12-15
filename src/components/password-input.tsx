@@ -5,7 +5,7 @@ import { useState, type InputHTMLAttributes } from "react";
 
 // Same box as `input` in ui.tsx, plus room on the left for the eye button.
 const field =
-  "w-full rounded-[6px] border border-line bg-surface py-2 pl-9 pr-3 text-[13px] text-text transition-colors placeholder:text-text/35 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
+  "w-full rounded-[6px] border border-line bg-surface py-2 pl-9 pr-3 text-sm text-text transition-colors placeholder:text-text/35 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
 
 export function PasswordInput({
   className = "",

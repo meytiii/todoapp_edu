@@ -74,7 +74,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     return (
       <Link
         href={value ? `/tasks?type=${value}` : "/tasks"}
-        className={`rounded-[6px] px-3 py-1.5 text-[13px] transition-colors ${
+        className={`rounded-[6px] px-3 py-1.5 text-sm transition-colors ${
           active ? "bg-ink font-medium text-white" : "border border-line bg-surface text-text hover:bg-hover"
         }`}
       >
@@ -88,6 +88,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title="کارها"
         description="کارهای شخصی، کارهای گروهی و کارهای در دسترس شما."
+        bannerSrc="/images/tasks.webp"
         actions={
           <Link href="/tasks/new" className={btn.primary}>
             ثبت کار جدید
@@ -147,7 +148,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <input id="q" name="q" defaultValue={query} placeholder="عنوان یا شرح کار" className={input} />
           </div>
           <div className="flex items-end gap-2">
-            <label className="flex h-[38px] items-center gap-2 text-[12px] text-text">
+            <label className="flex h-[38px] items-center gap-2 text-[0.8125rem] text-text">
               <input type="checkbox" name="overdue" value="1" defaultChecked={overdue} />
               فقط عقب افتاده
             </label>
@@ -158,7 +159,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <Search size={14} aria-hidden />
             اعمال فیلتر
           </button>
-          <Link href={type ? `/tasks?type=${type}` : "/tasks"} className="text-[12px] text-text/50 hover:text-text">
+          <Link href={type ? `/tasks?type=${type}` : "/tasks"} className="text-[0.8125rem] text-text/50 hover:text-text">
             حذف فیلتر ها
           </Link>
         </div>

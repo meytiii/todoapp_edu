@@ -71,7 +71,7 @@ export default async function UsersPage() {
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
-        <h2 className="mb-4 text-[14px] font-bold text-text">ایجاد کاربر جدید</h2>
+        <h2 className="mb-4 text-base font-bold text-text">ایجاد کاربر جدید</h2>
         <ActionForm action={createUserAction} submitLabel="ایجاد کاربر">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
@@ -104,14 +104,14 @@ export default async function UsersPage() {
                   ...departments.map((department) => ({ value: department.id, label: department.name })),
                 ]}
               />
-              <p className="mt-1 text-[12px] text-text/50">برای کارشناس الزامی است؛ برای رئیس اداره می تواند در صفحه ادارات تعیین شود.</p>
+              <p className="mt-1 text-[0.8125rem] text-text/50">برای کارشناس الزامی است؛ برای رئیس اداره می تواند در صفحه ادارات تعیین شود.</p>
             </div>
             <div>
               <label className={label} htmlFor="new-section">
                 بخش
               </label>
               <SectionOptions departments={departments} idPrefix="new-section" />
-              <p className="mt-1 text-[12px] text-text/50">برای کارشناس الزامی است؛ برای کارشناس مسئول می تواند در صفحه بخش ها تعیین شود.</p>
+              <p className="mt-1 text-[0.8125rem] text-text/50">برای کارشناس الزامی است؛ برای کارشناس مسئول می تواند در صفحه بخش ها تعیین شود.</p>
             </div>
           </div>
         </ActionForm>
@@ -120,23 +120,23 @@ export default async function UsersPage() {
       <Table head={["نام", "کد پرسنلی", "نقش", "اداره", "بخش", "وضعیت", "عملیات"]}>
         {users.length === 0 ? (
           <tr>
-            <td colSpan={7} className="px-4 py-10 text-center text-[13px] text-text/50">
+            <td colSpan={7} className="px-4 py-10 text-center text-sm text-text/50">
               موردی ثبت نشده است.
             </td>
           </tr>
         ) : (
           users.map((user) => (
             <tr key={user.id} className="align-top hover:bg-[#FBF9F5]">
-              <td className="px-4 py-3 text-[13px] font-medium text-text">{user.fullName}</td>
-              <td className="px-4 py-3 text-[13px] text-text/70" dir="ltr">
+              <td className="px-4 py-3 text-sm font-medium text-text">{user.fullName}</td>
+              <td className="px-4 py-3 text-sm text-text/70" dir="ltr">
                 {toFa(user.personnelCode)}
               </td>
-              <td className="px-4 py-3 text-[13px] text-text">{ROLE_LABELS[user.role]}</td>
-              <td className="px-4 py-3 text-[13px] text-text/60">{user.department?.name ?? "—"}</td>
-              <td className="px-4 py-3 text-[13px] text-text/60">{user.section?.name ?? "—"}</td>
+              <td className="px-4 py-3 text-sm text-text">{ROLE_LABELS[user.role]}</td>
+              <td className="px-4 py-3 text-sm text-text/60">{user.department?.name ?? "—"}</td>
+              <td className="px-4 py-3 text-sm text-text/60">{user.section?.name ?? "—"}</td>
               <td className="px-4 py-3">
                 {user.isActive ? (
-                  <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
+                  <span className="inline-flex h-[24px] items-center rounded-full bg-ink px-2.5 text-[0.8125rem] text-white">
                     فعال
                   </span>
                 ) : (
@@ -213,12 +213,12 @@ export default async function UsersPage() {
                               idPrefix={`section-${user.id}`}
                             />
                           </div>
-                          <label className="flex items-center gap-2 text-[13px] text-text">
+                          <label className="flex items-center gap-2 text-sm text-text">
                             <input type="checkbox" name="isActive" defaultChecked={user.isActive} />
                             حساب فعال است
                           </label>
                           <div className="border-t border-line pt-3">
-                            <p className="mb-2 text-[12px] text-text/50">
+                            <p className="mb-2 text-[0.8125rem] text-text/50">
                               برای تغییر رمز عبور، هر دو کادر را پر کنید. اگر خالی بماند رمز فعلی تغییر نمی
                               کند.
                             </p>

@@ -47,7 +47,7 @@ export default async function DepartmentsPage() {
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
-        <h2 className="mb-4 text-[14px] font-bold text-text">ثبت اداره جدید</h2>
+        <h2 className="mb-4 text-base font-bold text-text">ثبت اداره جدید</h2>
         <ActionForm action={createDepartmentAction} submitLabel="ثبت اداره" className="max-w-3xl">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
@@ -86,7 +86,7 @@ export default async function DepartmentsPage() {
       <Table head={["نام اداره", "سازمان", "رئیس اداره", "بخش ها", "کاربران", "وضعیت", "عملیات"]}>
         {departments.length === 0 ? (
           <tr>
-            <td colSpan={7} className="px-4 py-10 text-center text-[13px] text-text/50">
+            <td colSpan={7} className="px-4 py-10 text-center text-sm text-text/50">
               موردی ثبت نشده است.
             </td>
           </tr>
@@ -95,16 +95,16 @@ export default async function DepartmentsPage() {
             const currentHead = department.users[0] ?? null;
             return (
               <tr key={department.id} className="hover:bg-[#FBF9F5]">
-                <td className="px-4 py-3 text-[13px] font-medium text-text">{department.name}</td>
-                <td className="px-4 py-3 text-[13px] text-text/60">{department.subtitle ?? "—"}</td>
-                <td className="px-4 py-3 text-[13px] text-text">
+                <td className="px-4 py-3 text-sm font-medium text-text">{department.name}</td>
+                <td className="px-4 py-3 text-sm text-text/60">{department.subtitle ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-text">
                   {currentHead ? currentHead.fullName : <NeutralBadge>تعیین نشده</NeutralBadge>}
                 </td>
-                <td className="px-4 py-3 text-[13px] text-text">{toFa(department._count.sections)}</td>
-                <td className="px-4 py-3 text-[13px] text-text">{toFa(department._count.users)}</td>
+                <td className="px-4 py-3 text-sm text-text">{toFa(department._count.sections)}</td>
+                <td className="px-4 py-3 text-sm text-text">{toFa(department._count.users)}</td>
                 <td className="px-4 py-3">
                   {department.isActive ? (
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-ink px-2 text-[12px] text-white">
+                    <span className="inline-flex h-[24px] items-center rounded-full bg-ink px-2.5 text-[0.8125rem] text-white">
                       فعال
                     </span>
                   ) : (

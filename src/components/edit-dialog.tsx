@@ -83,7 +83,7 @@ export function EditDialog({
                 onKeyDown={onPanelKeyDown}
               >
                 <div className="mb-4 flex items-start justify-between gap-4">
-                  <h2 id={titleId} className="text-[14px] font-bold text-text">
+                  <h2 id={titleId} className="text-base font-bold text-text">
                     {title}
                   </h2>
                   <button

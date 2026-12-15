@@ -28,7 +28,7 @@ export default async function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-[8px] border border-line bg-surface p-5">
-          <h2 className="mb-4 text-[14px] font-bold text-text">مشخصات</h2>
+          <h2 className="mb-4 text-base font-bold text-text">مشخصات</h2>
           <ActionForm
             action={updateProfileAction}
             submitLabel="ذخیره مشخصات"
@@ -59,23 +59,23 @@ export default async function ProfilePage() {
                   defaultValue={user.personnelCode}
                   className={`${input} text-left`}
                 />
-                <p className="mt-1 text-[11px] text-text/45">شناسه ورود شما به سامانه است.</p>
+                <p className="mt-1 text-xs text-text/45">شناسه ورود شما به سامانه است.</p>
               </div>
             ) : null}
           </ActionForm>
           <dl className="divide-y divide-line">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-[13px] text-text/55">{row.label}</dt>
-                <dd className="text-[13px] font-medium text-text">{row.value}</dd>
+                <dt className="text-sm text-text/55">{row.label}</dt>
+                <dd className="text-sm font-medium text-text">{row.value}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         <div className="rounded-[8px] border border-line bg-surface p-5">
-          <h2 className="mb-1 text-[14px] font-bold text-text">تغییر رمز عبور</h2>
-          <p className="mb-4 text-[12px] text-text/55">
+          <h2 className="mb-1 text-base font-bold text-text">تغییر رمز عبور</h2>
+          <p className="mb-4 text-[0.8125rem] text-text/55">
             رمز عبور جدید باید حداقل ۶ کاراکتر باشد.
           </p>
           <ActionForm action={changePasswordAction} submitLabel="تغییر رمز عبور" className="max-w-sm">

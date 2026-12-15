@@ -61,7 +61,7 @@ export function ScheduleForm({
           ) : (
             <>
               <input type="hidden" name="type" value="SOLO" />
-              <p className="rounded-[6px] border border-line bg-head px-3 py-2 text-[13px] text-text">شخصی</p>
+              <p className="rounded-[6px] border border-line bg-head px-3 py-2 text-sm text-text">شخصی</p>
             </>
           )}
         </div>
@@ -98,13 +98,13 @@ export function ScheduleForm({
             <label className={label}>روزهای هفته</label>
             <div className="flex flex-wrap gap-3">
               {WEEKDAYS.map((day, index) => (
-                <label key={day} className="flex items-center gap-1.5 text-[13px] text-text">
+                <label key={day} className="flex items-center gap-1.5 text-sm text-text">
                   <input type="checkbox" name="weekdays" value={index + 1} defaultChecked={index < 5} />
                   {day}
                 </label>
               ))}
             </div>
-            <p className="mt-1 text-[12px] text-text/50">پنج شنبه و جمعه تعطیل رسمی هستند.</p>
+            <p className="mt-1 text-[0.8125rem] text-text/50">پنج شنبه و جمعه تعطیل رسمی هستند.</p>
           </div>
         ) : null}
 
