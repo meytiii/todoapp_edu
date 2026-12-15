@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { addDays, formatJalali, isOffDay, isoDate, jalaliToDate, persianWeekday, today } from "../src/lib/jalali";
 import { occurrencesBetween } from "../src/lib/schedule";
 import { workLogLock } from "../src/lib/worklog";
+import { normalizePersian } from "../src/lib/search";
 
 // 2026-12-14 is a Monday (Gregorian); in the Jalali calendar it is 1405/09/23.
 const monday = new Date(Date.UTC(2026, 11, 14));
