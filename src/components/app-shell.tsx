@@ -88,7 +88,7 @@ export function AppShell({
 }) {
   const [open, setOpen] = useState(false);
   const [liveUnread, setLiveUnread] = useState(unread);
-  const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
+  const [notifyPromptMode, setNotifyPromptMode] = useState<"default" | "denied" | null>(null);
   const seenIdsRef = useRef<Set<string> | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -100,19 +100,31 @@ export function AppShell({
 
   useEffect(() => {
     if (user.role === "SUPERUSER" || typeof window === "undefined") return;
-    if (window.isSecureContext && "Notification" in window) {
-      if (Notification.permission === "granted") {
-        void syncPushSubscription();
-      } else {
-        void registerServiceWorker();
-        if (
-          Notification.permission === "default" &&
-          window.localStorage.getItem("barmak_notify_dismissed") !== "1"
-        ) {
-          setShowPermissionPrompt(true);
-        }
+
+    function syncPromptState() {
+      if (!window.isSecureContext || !("Notification" in window)) {
+        setNotifyPromptMode(null);
+        return;
       }
+      if (Notification.permission === "granted") {
+        setNotifyPromptMode(null);
+        void syncPushSubscription();
+        return;
+      }
+      void registerServiceWorker();
+      try {
+        window.localStorage.removeItem("barmak_notify_dismissed");
+      } catch {
+        // Ignore storage errors.
+      }
+      const dismissedThisSession =
+        window.sessionStorage.getItem("barmak_notify_dismissed") === "1";
+      setNotifyPromptMode(dismissedThisSession ? null : Notification.permission);
     }
+
+    syncPromptState();
+    window.addEventListener("barmak-notify-changed", syncPromptState);
+    window.addEventListener("focus", syncPromptState);
 
     let active = true;
 
@@ -154,19 +166,27 @@ export function AppShell({
     return () => {
       active = false;
       clearInterval(timer);
+      window.removeEventListener("barmak-notify-changed", syncPromptState);
+      window.removeEventListener("focus", syncPromptState);
     };
   }, [user.role, router]);
 
   async function handlePromptEnable() {
     const res = await enableBrowserNotifications();
-    if (res.permission !== "default") {
-      setShowPermissionPrompt(false);
+    if (res.permission === "granted") {
+      setNotifyPromptMode(null);
+    } else if (res.permission === "denied") {
+      setNotifyPromptMode("denied");
     }
   }
 
   function handlePromptDismiss() {
-    window.localStorage.setItem("barmak_notify_dismissed", "1");
-    setShowPermissionPrompt(false);
+    try {
+      window.sessionStorage.setItem("barmak_notify_dismissed", "1");
+    } catch {
+      // Ignore storage errors.
+    }
+    setNotifyPromptMode(null);
   }
 
   const isActive = (href: string) =>
@@ -234,12 +254,12 @@ export function AppShell({
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-sm transition-colors ${
                       active
-                        ? "border-r-2 border-gold bg-white/10 font-medium text-white"
-                        : "border-r-2 border-transparent text-white/70 hover:bg-white/5 hover:text-white"
+                        ? "bg-white/10 font-medium text-white"
+                        : "text-white/70 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <item.icon size={16} strokeWidth={1.8} />
+                      <item.icon size={16} strokeWidth={1.8} className={active ? "text-gold" : ""} />
                       {item.label}
                     </span>
                     {item.badge ? (
@@ -309,19 +329,23 @@ export function AppShell({
         </div>
 
         <main className="mx-auto w-full max-w-[1200px] px-4 py-6 lg:px-8">
-          {showPermissionPrompt ? (
+          {notifyPromptMode ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-gold/60 bg-surface px-4 py-3">
               <p className="text-[0.8125rem] text-text">
-                برای نمایش فوری اعلان کارها و گزارش ها در ویندوز، اعلان مرورگر را فعال کنید.
+                {notifyPromptMode === "denied"
+                  ? "اعلان مرورگر مسدود است. برای دریافت اعلان کارها، از آیکن کنار نوار آدرس دسترسی Notifications را روی Allow بگذارید."
+                  : "برای نمایش فوری اعلان کارها و گزارش ها در ویندوز، اعلان مرورگر را فعال کنید."}
               </p>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handlePromptEnable}
-                  className="inline-flex h-8 items-center justify-center rounded-[6px] border border-ink bg-ink px-3 text-[0.8125rem] font-medium text-white transition-colors hover:bg-[#3a3a3a]"
-                >
-                  فعال سازی اعلان
-                </button>
+                {notifyPromptMode === "default" ? (
+                  <button
+                    type="button"
+                    onClick={handlePromptEnable}
+                    className="inline-flex h-8 items-center justify-center rounded-[6px] border border-ink bg-ink px-3 text-[0.8125rem] font-medium text-white transition-colors hover:bg-[#3a3a3a]"
+                  >
+                    فعال سازی اعلان
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={handlePromptDismiss}

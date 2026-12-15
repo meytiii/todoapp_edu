@@ -84,10 +84,12 @@ export async function enableBrowserNotifications(): Promise<EnableBrowserResult>
 
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
+    window.dispatchEvent(new Event("barmak-notify-changed"));
     return { ok: false, permission, pushSubscribed: false };
   }
 
   const { pushSubscribed, pushUnavailable } = await syncPushSubscription();
+  window.dispatchEvent(new Event("barmak-notify-changed"));
   return { ok: true, permission, pushSubscribed, pushUnavailable };
 }
 
