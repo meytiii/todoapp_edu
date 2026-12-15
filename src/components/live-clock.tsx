@@ -29,6 +29,8 @@ function tehranNow(date: Date) {
 export function LiveClock({ serverNow, className = "" }: { serverNow: number; className?: string }) {
   // The server's clock wins: a workstation whose clock is hours off still shows the same time
   // as everyone else, and the offset is re-taken whenever the layout re-renders.
+  // shortcut: a tab left open for days drifts with the client clock; add a periodic resync
+  // against a tiny /api/time route if that ever matters.
   const offset = useRef(serverNow - Date.now());
   const [now, setNow] = useState<ReturnType<typeof tehranNow> | null>(null);
 
