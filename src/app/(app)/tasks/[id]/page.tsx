@@ -13,6 +13,7 @@ import { ActionForm } from "@/components/action-form";
 import { AssigneePicker } from "@/components/assignee-picker";
 import { AttachmentList } from "@/components/attachment-list";
 import { FileDropzone } from "@/components/file-dropzone";
+import { SeenTracker } from "@/components/seen-tracker";
 import { StatusStepper } from "@/components/status-stepper";
 import { WorkLogItem } from "@/components/work-log-item";
 import {
@@ -33,6 +34,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
   const { task, caps } = result;
   const overdue = isOverdue(task);
+  const myAssignment = task.assignees.find((a) => a.userId === actor.id);
   const allowed = caps.editAssignees ? toPickerPeople(await assignableUsers(actor)) : [];
   const allowedIds = new Set(allowed.map((person) => person.id));
   const currentIds = task.assignees.map((a) => a.userId);
@@ -61,6 +63,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div>
+      {myAssignment && !myAssignment.seenAt ? <SeenTracker taskId={task.id} /> : null}
       <Link href="/tasks" className="mb-4 inline-flex items-center gap-1 text-[0.8125rem] text-text/50 hover:text-text">
         <ArrowRight size={13} aria-hidden />
         بازگشت به کارها
@@ -238,6 +241,17 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
                       {ROLE_LABELS[assignee.user.role]}
                       {assignee.user.section ? ` · ${assignee.user.section.name}` : ""}
                     </p>
+                    {caps.viewSeenAt ? (
+                      <p className="mt-0.5 text-[0.6875rem]">
+                        {assignee.seenAt ? (
+                          <span className="text-text/40">
+                            مشاهده: {formatJalaliDateTime(assignee.seenAt)}
+                          </span>
+                        ) : (
+                          <span className="text-gold">مشاهده نشده</span>
+                        )}
+                      </p>
+                    ) : null}
                   </div>
                   {task.type === "GROUP" ? (
                     <span className="text-xs text-text/45">

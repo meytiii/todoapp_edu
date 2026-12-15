@@ -20,6 +20,8 @@ export type TaskCapabilities = {
   editAssignees: boolean;
   complete: boolean;
   addWorkLog: boolean;
+  /** Read the per-member "seen at" column on a group task. */
+  viewSeenAt: boolean;
 };
 
 const NONE: TaskCapabilities = {
@@ -28,6 +30,7 @@ const NONE: TaskCapabilities = {
   editAssignees: false,
   complete: false,
   addWorkLog: false,
+  viewSeenAt: false,
 };
 
 function isAssignedTo(task: TaskForAccess, userId: string) {
@@ -74,7 +77,11 @@ export function taskCapabilities(actor: SessionUser, task: TaskForAccess): TaskC
 
   const addWorkLog = task.type === "GROUP" && (isCreator || assigned);
 
-  return { view, editDetails, editAssignees, complete, addWorkLog };
+  // Like office correspondence: only the person who opened the task and the
+  // department head may see when each member read it.
+  const viewSeenAt = task.type === "GROUP" && (isDepartmentHead || isCreator);
+
+  return { view, editDetails, editAssignees, complete, addWorkLog, viewSeenAt };
 }
 
 /** List/query filter mirroring `taskCapabilities().view`. */

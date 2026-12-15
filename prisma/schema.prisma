@@ -148,6 +148,8 @@ model TaskAssignee {
   taskId     String
   userId     String
   assignedAt DateTime @default(now())
+  /// First time this member opened the task. Null until they actually open it.
+  seenAt     DateTime?
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
