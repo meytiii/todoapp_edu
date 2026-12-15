@@ -8,6 +8,7 @@ import {
 } from "@/actions/admin";
 import { ActionForm, ConfirmButton } from "@/components/action-form";
 import { EditDialog } from "@/components/edit-dialog";
+import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
 import { PageHeader, Table, btn, input, label, NeutralBadge } from "@/components/ui";
 import type { Role } from "@prisma/client";
@@ -66,6 +67,7 @@ export default async function UsersPage() {
       <PageHeader
         title="کاربران"
         description="ایجاد و ویرایش حساب های کاربری. رمز عبور اولیه هر کاربر جدید ۱۲۳۴۵۶ است."
+        bannerSrc="/images/users_management.webp"
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">
@@ -225,25 +227,21 @@ export default async function UsersPage() {
                                 <label className={label} htmlFor={`newPassword-${user.id}`}>
                                   رمز عبور جدید
                                 </label>
-                                <input
+                                <PasswordInput
                                   id={`newPassword-${user.id}`}
                                   name="newPassword"
-                                  type="password"
                                   autoComplete="new-password"
                                   minLength={6}
-                                  className={input}
                                 />
                               </div>
                               <div>
                                 <label className={label} htmlFor={`confirmPassword-${user.id}`}>
                                   تکرار رمز عبور جدید
                                 </label>
-                                <input
+                                <PasswordInput
                                   id={`confirmPassword-${user.id}`}
                                   name="confirmPassword"
-                                  type="password"
                                   autoComplete="new-password"
-                                  className={input}
                                 />
                               </div>
                             </div>

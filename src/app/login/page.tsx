@@ -4,6 +4,7 @@ import { getLogoSrc } from "@/lib/logo";
 import { loginAction } from "@/actions/auth";
 import { ActionForm } from "@/components/action-form";
 import { BrandMark } from "@/components/app-shell";
+import { PasswordInput } from "@/components/password-input";
 import { btn, input, label } from "@/components/ui";
 
 export const metadata = { title: "ورود | برمک" };
@@ -52,12 +53,10 @@ export default async function LoginPage() {
                 <label className={label} htmlFor="password">
                   رمز عبور
                 </label>
-                <input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   autoComplete="current-password"
-                  className={input}
                   required
                 />
               </div>

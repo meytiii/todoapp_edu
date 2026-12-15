@@ -1,6 +1,7 @@
 import { ROLE_LABELS, requireUser } from "@/lib/auth";
 import { changePasswordAction, updateProfileAction } from "@/actions/auth";
 import { ActionForm } from "@/components/action-form";
+import { PasswordInput } from "@/components/password-input";
 import { PageHeader, input, label } from "@/components/ui";
 import { toFa } from "@/lib/jalali";
 
@@ -19,7 +20,11 @@ export default async function ProfilePage() {
 
   return (
     <div>
-      <PageHeader title="پروفایل کاربری" description="مشخصات حساب و تغییر رمز عبور." />
+      <PageHeader
+        title="پروفایل کاربری"
+        description="مشخصات حساب و تغییر رمز عبور."
+        bannerSrc="/images/profile.webp"
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-[8px] border border-line bg-surface p-5">
@@ -79,12 +84,10 @@ export default async function ProfilePage() {
                 <label className={label} htmlFor="currentPassword">
                   رمز عبور فعلی
                 </label>
-                <input
+                <PasswordInput
                   id="currentPassword"
                   name="currentPassword"
-                  type="password"
                   autoComplete="current-password"
-                  className={input}
                   required
                 />
               </div>
@@ -92,12 +95,10 @@ export default async function ProfilePage() {
                 <label className={label} htmlFor="newPassword">
                   رمز عبور جدید
                 </label>
-                <input
+                <PasswordInput
                   id="newPassword"
                   name="newPassword"
-                  type="password"
                   autoComplete="new-password"
-                  className={input}
                   required
                   minLength={6}
                 />
@@ -106,12 +107,10 @@ export default async function ProfilePage() {
                 <label className={label} htmlFor="confirmPassword">
                   تکرار رمز عبور جدید
                 </label>
-                <input
+                <PasswordInput
                   id="confirmPassword"
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
-                  className={input}
                   required
                 />
               </div>

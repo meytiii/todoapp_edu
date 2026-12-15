@@ -50,6 +50,7 @@ export default async function SectionsPage() {
       <PageHeader
         title="بخش ها"
         description="هر بخش زیرمجموعه یک اداره است و توسط یک کارشناس مسئول مدیریت می شود."
+        bannerSrc="/images/sections.webp"
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">

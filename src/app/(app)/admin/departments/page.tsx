@@ -43,6 +43,7 @@ export default async function DepartmentsPage() {
       <PageHeader
         title="ادارات"
         description="هر اداره شامل چند بخش و کاربر است و توسط یک رئیس اداره مدیریت می شود. غیرفعال کردن اداره، دسترسی کاربران آن را می بندد."
+        bannerSrc="/images/departments.webp"
       />
 
       <div className="mb-6 rounded-[8px] border border-line bg-surface p-5">

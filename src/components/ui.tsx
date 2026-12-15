@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import type { Priority, TaskStatus } from "@prisma/client";
 import { toFa } from "@/lib/jalali";
 
@@ -28,11 +29,39 @@ export function PageHeader({
   title,
   description,
   actions,
+  bannerSrc,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
+  bannerSrc?: string;
 }) {
+  if (bannerSrc) {
+    return (
+      <div className="relative mb-6 flex flex-col overflow-hidden rounded-[8px] border border-line bg-[#f8f7f3] md:min-h-[152px] md:justify-center xl:min-h-[188px]">
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 px-5 py-4 md:max-w-[52%] md:bg-gradient-to-l md:from-[#f8f7f3] md:via-[#f8f7f3]/90 md:to-transparent md:px-7 md:py-6">
+          <div>
+            <h1 className="text-[20px] font-bold text-text">{title}</h1>
+            {description ? <p className="mt-1 text-[13px] text-text/75">{description}</p> : null}
+          </div>
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+        <div className="relative h-24 w-full shrink-0 border-t border-line/60 sm:h-28 md:pointer-events-none md:absolute md:inset-0 md:h-full md:border-t-0">
+          <Image
+            src={bannerSrc}
+            alt=""
+            width={1200}
+            height={240}
+            preload
+            fetchPriority="high"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1136px"
+            className="h-full w-full object-cover object-left"
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
