@@ -85,9 +85,8 @@ model User {
   role          Role
   departmentId  String?
   sectionId     String?
-  isActive           Boolean  @default(true)
-  notifyTokenVersion Int      @default(1)
-  createdAt          DateTime @default(now())
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   department         Department?       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
@@ -100,6 +99,7 @@ model User {
   notifications      Notification[]
   schedules          TaskSchedule[]    @relation("ScheduleCreator")
   scheduleAssignments ScheduleAssignee[]
+  pushSubscriptions  PushSubscription[]
 
   @@index([departmentId, role])
   @@index([sectionId, role])
@@ -237,14 +237,32 @@ model Notification {
   type      NotificationType
   title     String
   body      String
-  taskId             String?
-  isRead             Boolean          @default(false)
-  desktopDeliveredAt DateTime?
-  createdAt          DateTime         @default(now())
+  taskId    String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
 
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   task Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead, createdAt])
-  @@index([userId, desktopDeliveredAt, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { addDays, formatJalali, isOffDay, isoDate, jalaliToDate, persianWeekday, today } from "../src/lib/jalali";
 import { occurrencesBetween } from "../src/lib/schedule";
+import { buildVapidAuthHeader, encryptWebPushPayload } from "../src/lib/web-push-crypto";
 import { workLogLock } from "../src/lib/worklog";
 import { normalizePersian } from "../src/lib/search";
 
@@ -51,4 +53,24 @@ assert.equal(normalizePersian("کار"), "کار", "Persian input is left alone"
 assert.equal(normalizePersian("گزارشها"), "گزارشها", "ZWNJ survives for now");
 
 assert.ok(today() instanceof Date);
+
+// Web Push RFC 8291 encryption + RFC 8292 VAPID ES256 header smoke check.
+const uaKeys = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const uaJwk = uaKeys.publicKey.export({ format: "jwk" }) as { x: string; y: string };
+const uaPub = Buffer.concat([
+  Buffer.from([0x04]),
+  Buffer.from(uaJwk.x, "base64url"),
+  Buffer.from(uaJwk.y, "base64url"),
+]).toString("base64url");
+const encrypted = encryptWebPushPayload(
+  JSON.stringify({ title: "برمک", body: "آزمایش" }),
+  uaPub,
+  randomBytes(16).toString("base64url"),
+);
+assert.ok(encrypted.length > 86, "aes128gcm header (86 bytes) + ciphertext");
+const vapidKeys = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const vapidPriv = vapidKeys.privateKey.export({ format: "pem", type: "pkcs8" }).toString();
+const vapidHeader = buildVapidAuthHeader("https://fcm.googleapis.com/fcm/send/abc", uaPub, vapidPriv);
+assert.ok(vapidHeader.startsWith("vapid t=") && vapidHeader.includes(", k="));
+
 console.log("self-check ok");

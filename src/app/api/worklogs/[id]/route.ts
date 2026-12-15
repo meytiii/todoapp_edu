@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { notify, taskParticipantIds } from "@/lib/notify";
 import { taskCapabilities } from "@/lib/rbac";
 import { accessInclude } from "@/lib/tasks";
 import { workLogLock } from "@/lib/worklog";
@@ -44,6 +45,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     data: { body },
     select: { id: true, body: true, updatedAt: true },
   });
+  await notify(prisma, {
+    userIds: taskParticipantIds(log.task),
+    type: "WORK_LOG",
+    title: "گزارش اقدامات ویرایش شد",
+    body: `${log.task.title} · توسط ${user.fullName}`,
+    taskId: log.taskId,
+    exceptUserId: user.id,
+  });
   return NextResponse.json({ ok: true, workLog: updated });
 }
 
@@ -68,5 +77,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   }
 
   await prisma.workLog.delete({ where: { id } });
+  await notify(prisma, {
+    userIds: taskParticipantIds(log.task),
+    type: "WORK_LOG",
+    title: "گزارش اقدامات حذف شد",
+    body: `${log.task.title} · توسط ${user.fullName}`,
+    taskId: log.taskId,
+    exceptUserId: user.id,
+  });
   return NextResponse.json({ ok: true });
 }

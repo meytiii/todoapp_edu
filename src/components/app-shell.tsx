@@ -21,6 +21,12 @@ import {
 import { logoutAction } from "@/actions/auth";
 import { LogoMark } from "@/components/logo-mark";
 import { LiveClock } from "@/components/live-clock";
+import {
+  enableBrowserNotifications,
+  registerServiceWorker,
+  showBrowserNotification,
+  syncPushSubscription,
+} from "@/lib/browser-push-client";
 import { toFa } from "@/lib/jalali";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; badge?: number };
@@ -82,6 +88,7 @@ export function AppShell({
 }) {
   const [open, setOpen] = useState(false);
   const [liveUnread, setLiveUnread] = useState(unread);
+  const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
   const seenIdsRef = useRef<Set<string> | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -92,7 +99,21 @@ export function AppShell({
   }, [unread]);
 
   useEffect(() => {
-    if (user.role === "SUPERUSER") return;
+    if (user.role === "SUPERUSER" || typeof window === "undefined") return;
+    if (window.isSecureContext && "Notification" in window) {
+      if (Notification.permission === "granted") {
+        void syncPushSubscription();
+      } else {
+        void registerServiceWorker();
+        if (
+          Notification.permission === "default" &&
+          window.localStorage.getItem("barmak_notify_dismissed") !== "1"
+        ) {
+          setShowPermissionPrompt(true);
+        }
+      }
+    }
+
     let active = true;
 
     async function pollNotifications() {
@@ -115,13 +136,13 @@ export function AppShell({
         for (const item of list) {
           if (seenIdsRef.current.has(item.id)) continue;
           seenIdsRef.current.add(item.id);
-          if ("Notification" in window && Notification.permission === "granted") {
-            const toast = new Notification(`برمک | ${item.title}`, { body: item.body });
-            toast.onclick = () => {
-              window.focus();
-              router.push(item.taskId ? `/tasks/${item.taskId}` : "/notifications");
-            };
-          }
+          await showBrowserNotification({
+            title: `برمک | ${item.title}`,
+            body: item.body,
+            url: item.taskId ? `/tasks/${item.taskId}` : "/notifications",
+            tag: item.id,
+            onNavigate: (url) => router.push(url),
+          });
         }
       } catch {
         // Ignore transient offline/LAN polling errors.
@@ -135,6 +156,18 @@ export function AppShell({
       clearInterval(timer);
     };
   }, [user.role, router]);
+
+  async function handlePromptEnable() {
+    const res = await enableBrowserNotifications();
+    if (res.permission !== "default") {
+      setShowPermissionPrompt(false);
+    }
+  }
+
+  function handlePromptDismiss() {
+    window.localStorage.setItem("barmak_notify_dismissed", "1");
+    setShowPermissionPrompt(false);
+  }
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
@@ -275,7 +308,32 @@ export function AppShell({
           </Link>
         </div>
 
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 lg:px-8">
+          {showPermissionPrompt ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-gold/60 bg-surface px-4 py-3">
+              <p className="text-[0.8125rem] text-text">
+                برای نمایش فوری اعلان کارها و گزارش ها در ویندوز، اعلان مرورگر را فعال کنید.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePromptEnable}
+                  className="inline-flex h-8 items-center justify-center rounded-[6px] border border-ink bg-ink px-3 text-[0.8125rem] font-medium text-white transition-colors hover:bg-[#3a3a3a]"
+                >
+                  فعال سازی اعلان
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePromptDismiss}
+                  className="inline-flex h-8 items-center justify-center rounded-[6px] border border-line bg-surface px-3 text-[0.8125rem] font-medium text-text transition-colors hover:bg-hover"
+                >
+                  فعلا نه
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

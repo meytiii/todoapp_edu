@@ -3,8 +3,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { occurrencesBetween } from "@/lib/schedule";
 import { parseWeekdays } from "@/lib/schedules-shared";
-import { today } from "@/lib/jalali";
-import { notify } from "@/lib/notify";
+import { addDays, today } from "@/lib/jalali";
+import { notify, taskParticipantIds } from "@/lib/notify";
 
 const RUN_INTERVAL_MS = 5 * 60 * 1000;
 const ON_DEMAND_THROTTLE_MS = 60 * 1000;
@@ -59,7 +59,7 @@ export async function runScheduler() {
           title: "کار زمان بندی شده ایجاد شد",
           body: task.title,
           taskId: task.id,
-          exceptUserId: schedule.creatorId,
+          exceptUserId: schedule.type === "GROUP" ? schedule.creatorId : undefined,
         });
       } catch (error) {
         // P2002 = this occurrence already exists (another process or an earlier run).
@@ -75,13 +75,38 @@ export async function runScheduler() {
     });
   }
 
-  await notifyOverdueGroupTasks(now);
+  await notifyDeadlineTasks(now);
 }
 
-async function notifyOverdueGroupTasks(now: Date) {
+async function notifyDeadlineTasks(now: Date) {
+  const tomorrow = addDays(now, 1);
+
+  const dueSoon = await prisma.task.findMany({
+    where: {
+      status: { not: "COMPLETED" },
+      dueDate: { gte: now, lte: tomorrow },
+      dueSoonNotifiedAt: null,
+    },
+    include: { assignees: true },
+  });
+
+  for (const task of dueSoon) {
+    const isToday = task.dueDate && task.dueDate.getTime() === now.getTime();
+    await notify(prisma, {
+      userIds: taskParticipantIds(task),
+      type: "TASK_DUE_SOON",
+      title: isToday ? "مهلت انجام کار امروز است" : "مهلت انجام کار نزدیک است (فردا)",
+      body: task.title,
+      taskId: task.id,
+    });
+    await prisma.task.update({
+      where: { id: task.id },
+      data: { dueSoonNotifiedAt: new Date() },
+    });
+  }
+
   const overdue = await prisma.task.findMany({
     where: {
-      type: "GROUP",
       status: { not: "COMPLETED" },
       dueDate: { lt: now },
       overdueNotifiedAt: null,
@@ -91,9 +116,9 @@ async function notifyOverdueGroupTasks(now: Date) {
 
   for (const task of overdue) {
     await notify(prisma, {
-      userIds: [task.creatorId, ...task.assignees.map((a) => a.userId)],
+      userIds: taskParticipantIds(task),
       type: "TASK_OVERDUE",
-      title: "مهلت کار گروهی گذشته است",
+      title: task.type === "GROUP" ? "مهلت کار گروهی گذشته است" : "مهلت انجام کار گذشته است",
       body: task.title,
       taskId: task.id,
     });

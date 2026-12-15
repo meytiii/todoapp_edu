@@ -6,7 +6,7 @@ import type { Priority, TaskStatus, TaskType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { parseIsoDate } from "@/lib/jalali";
-import { notify } from "@/lib/notify";
+import { notify, taskParticipantIds } from "@/lib/notify";
 import { storeFiles, attachmentRows } from "@/lib/uploads";
 import { taskCapabilities, validateAssignees } from "@/lib/rbac";
 import { accessInclude } from "@/lib/tasks";
@@ -38,17 +38,27 @@ async function assignedPeople(ids: string[]) {
   });
 }
 
-async function notifyAssignees(taskId: string, title: string, ids: string[], actorId: string) {
+async function notifyAssignees(
+  taskId: string,
+  title: string,
+  ids: string[],
+  actorId: string,
+  taskType: TaskType = "GROUP",
+) {
   const people = await assignedPeople(ids);
   for (const person of people) {
     if (person.id === actorId) continue;
+    const isCollab =
+      taskType === "GROUP" && (person.role === "SECTION_HEAD" || person.role === "DEPARTMENT_HEAD");
     await notify(prisma, {
       userIds: [person.id],
-      type: person.role === "SECTION_HEAD" ? "COLLAB_INVITE" : "GROUP_ASSIGNED",
+      type: isCollab ? "COLLAB_INVITE" : "GROUP_ASSIGNED",
       title:
-        person.role === "SECTION_HEAD"
-          ? "دعوت به همکاری در کار گروهی"
-          : "شما به یک کار گروهی اضافه شدید",
+        taskType === "SOLO"
+          ? "کار جدید به شما واگذار شد"
+          : isCollab
+            ? "دعوت به همکاری در کار گروهی"
+            : "شما به یک کار گروهی اضافه شدید",
       body: title,
       taskId,
     });
@@ -137,7 +147,7 @@ export async function createTaskAction(
     },
   });
 
-  if (type === "GROUP") await notifyAssignees(task.id, task.title, assigneeIds, actor.id);
+  await notifyAssignees(task.id, task.title, assigneeIds, actor.id, type);
 
   revalidatePath("/tasks");
   redirect(`/tasks/${task.id}`);
@@ -181,6 +191,13 @@ export async function updateTaskAction(
   }
 
   const stored = await storeFiles(files(formData));
+  const dueChanged = (existing.dueDate?.getTime() ?? null) !== (dueDate?.getTime() ?? null);
+  const detailsChanged =
+    title !== existing.title ||
+    description !== existing.description ||
+    priority !== existing.priority ||
+    dueChanged ||
+    stored.length > 0;
 
   await prisma.task.update({
     where: { id },
@@ -189,6 +206,7 @@ export async function updateTaskAction(
       description,
       priority,
       dueDate,
+      ...(dueChanged ? { dueSoonNotifiedAt: null, overdueNotifiedAt: null } : {}),
       assignees: {
         deleteMany: { userId: { notIn: assigneeIds } },
         create: assigneeIds
@@ -200,8 +218,19 @@ export async function updateTaskAction(
   });
 
   const added = assigneeIds.filter((userId) => !existing.assignees.some((a) => a.userId === userId));
-  if (existing.type === "GROUP" && added.length > 0) {
-    await notifyAssignees(id, title, added, actor.id);
+  if (added.length > 0) {
+    await notifyAssignees(id, title, added, actor.id, existing.type);
+  }
+  if (detailsChanged) {
+    const addedSet = new Set(added);
+    await notify(prisma, {
+      userIds: taskParticipantIds(existing).filter((userId) => !addedSet.has(userId)),
+      type: "TASK_UPDATED",
+      title: "مشخصات کار ویرایش شد",
+      body: `${title} · توسط ${actor.fullName}`,
+      taskId: id,
+      exceptUserId: actor.id,
+    });
   }
 
   revalidatePath(`/tasks/${id}`);
@@ -247,8 +276,8 @@ export async function updateAssigneesAction(
   });
 
   const added = validation.ids.filter((userId) => !current.includes(userId));
-  if (task.type === "GROUP" && added.length > 0) {
-    await notifyAssignees(id, task.title, added, actor.id);
+  if (added.length > 0) {
+    await notifyAssignees(id, task.title, added, actor.id, task.type);
   }
 
   revalidatePath(`/tasks/${id}`);
@@ -276,12 +305,22 @@ export async function setTaskStatusAction(formData: FormData) {
     },
   });
 
-  if (status === "COMPLETED" && task.type === "GROUP") {
+  if (task.status !== status) {
+    const statusNotification =
+      status === "COMPLETED"
+        ? {
+            type: "TASK_COMPLETED" as const,
+            title: task.type === "GROUP" ? "کار گروهی انجام شد" : "کار انجام شد",
+          }
+        : status === "IN_PROGRESS"
+          ? { type: "TASK_UPDATED" as const, title: "کار در حال انجام قرار گرفت" }
+          : { type: "TASK_UPDATED" as const, title: "کار به وضعیت انجام نشده بازگشت" };
+
     await notify(prisma, {
-      userIds: [task.creatorId, ...task.assignees.map((a) => a.userId)],
-      type: "TASK_COMPLETED",
-      title: "کار گروهی انجام شد",
-      body: task.title,
+      userIds: taskParticipantIds(task),
+      type: statusNotification.type,
+      title: statusNotification.title,
+      body: `${task.title} · توسط ${actor.fullName}`,
       taskId: id,
       exceptUserId: actor.id,
     });

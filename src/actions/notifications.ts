@@ -11,7 +11,7 @@ export async function markNotificationReadAction(formData: FormData) {
     where: { id, userId: user.id },
     data: { isRead: true },
   });
-  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
 }
 
 export async function markAllNotificationsReadAction() {
@@ -20,5 +20,5 @@ export async function markAllNotificationsReadAction() {
     where: { userId: user.id, isRead: false },
     data: { isRead: true },
   });
-  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
 }

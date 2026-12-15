@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { notify } from "@/lib/notify";
+import { notify, taskParticipantIds } from "@/lib/notify";
 import { taskCapabilities } from "@/lib/rbac";
 import { accessInclude } from "@/lib/tasks";
 import { storeFiles, attachmentRows } from "@/lib/uploads";
@@ -39,10 +39,10 @@ export async function addWorkLogAction(
   });
 
   await notify(prisma, {
-    userIds: [task.creatorId, ...task.assignees.map((a) => a.userId)],
+    userIds: taskParticipantIds(task),
     type: "WORK_LOG",
     title: "گزارش اقدامات جدید ثبت شد",
-    body: task.title,
+    body: `${task.title} · توسط ${actor.fullName}`,
     taskId,
     exceptUserId: actor.id,
   });
