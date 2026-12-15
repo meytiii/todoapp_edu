@@ -12,7 +12,12 @@ export default async function ProfilePage() {
 
   const isSuperuser = user.role === "SUPERUSER";
   const rows = [
-    ...(isSuperuser ? [] : [{ label: "کد پرسنلی", value: toFa(user.personnelCode) }]),
+    ...(isSuperuser
+      ? []
+      : [
+          { label: "نام و نام خانوادگی", value: user.fullName },
+          { label: "کد پرسنلی", value: toFa(user.personnelCode) },
+        ]),
     { label: "نقش", value: ROLE_LABELS[user.role] },
     { label: "اداره", value: user.departmentName ?? "—" },
     { label: "بخش", value: user.sectionName ?? "—" },
@@ -22,47 +27,53 @@ export default async function ProfilePage() {
     <div>
       <PageHeader
         title="پروفایل کاربری"
-        description="مشخصات حساب و تغییر رمز عبور."
+        description={
+          isSuperuser
+            ? "مشخصات حساب و تغییر رمز عبور."
+            : "مشاهده مشخصات حساب و تغییر رمز عبور."
+        }
         bannerSrc="/images/profile.webp"
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-[8px] border border-line bg-surface p-5">
           <h2 className="mb-4 text-base font-bold text-text">مشخصات</h2>
-          <ActionForm
-            action={updateProfileAction}
-            submitLabel="ذخیره مشخصات"
-            className="mb-2 max-w-sm"
-          >
-            <div>
-              <label className={label} htmlFor="fullName">
-                نام و نام خانوادگی
-              </label>
-              <input
-                id="fullName"
-                name="fullName"
-                defaultValue={user.fullName}
-                className={input}
-                required
-              />
-            </div>
-            {isSuperuser ? (
-              <div>
-                <label className={label} htmlFor="personnelCode">
-                  کد پرسنلی
-                </label>
-                <input
-                  id="personnelCode"
-                  name="personnelCode"
-                  inputMode="numeric"
-                  dir="ltr"
-                  defaultValue={user.personnelCode}
-                  className={`${input} text-left`}
-                />
-                <p className="mt-1 text-xs text-text/45">شناسه ورود شما به سامانه است.</p>
+          {isSuperuser ? (
+            <ActionForm
+              action={updateProfileAction}
+              submitLabel="ذخیره مشخصات"
+              className="mb-2 max-w-sm"
+            >
+              <div className="space-y-3">
+                <div>
+                  <label className={label} htmlFor="fullName">
+                    نام و نام خانوادگی
+                  </label>
+                  <input
+                    id="fullName"
+                    name="fullName"
+                    defaultValue={user.fullName}
+                    className={input}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={label} htmlFor="personnelCode">
+                    کد پرسنلی
+                  </label>
+                  <input
+                    id="personnelCode"
+                    name="personnelCode"
+                    inputMode="numeric"
+                    dir="ltr"
+                    defaultValue={user.personnelCode}
+                    className={`${input} text-left`}
+                  />
+                  <p className="mt-1 text-xs text-text/45">شناسه ورود شما به سامانه است.</p>
+                </div>
               </div>
-            ) : null}
-          </ActionForm>
+            </ActionForm>
+          ) : null}
           <dl className="divide-y divide-line">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4 py-2.5">
@@ -71,6 +82,11 @@ export default async function ProfilePage() {
               </div>
             ))}
           </dl>
+          {!isSuperuser ? (
+            <p className="mt-4 text-[0.8125rem] text-text/65">
+              تغییر مشخصات حساب فقط توسط مدیر سیستم انجام می شود.
+            </p>
+          ) : null}
         </div>
 
         <div className="rounded-[8px] border border-line bg-surface p-5">
@@ -101,6 +117,7 @@ export default async function ProfilePage() {
                   autoComplete="new-password"
                   required
                   minLength={6}
+                  showStrength
                 />
               </div>
               <div>

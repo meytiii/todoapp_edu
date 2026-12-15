@@ -52,25 +52,3 @@ export function ActionForm({
     </form>
   );
 }
-
-export function ConfirmButton({
-  children,
-  message,
-  className = btn.danger,
-}: {
-  children: ReactNode;
-  message: string;
-  className?: string;
-}) {
-  return (
-    <button
-      type="submit"
-      className={className}
-      onClick={(event) => {
-        if (!window.confirm(message)) event.preventDefault();
-      }}
-    >
-      {children}
-    </button>
-  );
-}

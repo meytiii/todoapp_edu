@@ -6,7 +6,8 @@ import {
   resetPasswordAction,
   updateUserAction,
 } from "@/actions/admin";
-import { ActionForm, ConfirmButton } from "@/components/action-form";
+import { ActionForm } from "@/components/action-form";
+import { ConfirmButton } from "@/components/confirm-button";
 import { EditDialog } from "@/components/edit-dialog";
 import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
@@ -150,6 +151,8 @@ export default async function UsersPage() {
                       <input type="hidden" name="id" value={user.id} />
                       <ConfirmButton
                         className={btn.small}
+                        title="بازنشانی رمز عبور"
+                        confirmLabel="بازنشانی رمز"
                         message={`رمز عبور «${user.fullName}» به ۱۲۳۴۵۶ بازنشانی شود؟`}
                       >
                         بازنشانی رمز
@@ -232,6 +235,7 @@ export default async function UsersPage() {
                                   name="newPassword"
                                   autoComplete="new-password"
                                   minLength={6}
+                                  showStrength
                                 />
                               </div>
                               <div>

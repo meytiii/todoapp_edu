@@ -8,6 +8,7 @@ import { visibleTasksWhere } from "@/lib/rbac";
 import { isOverdue, taskInclude } from "@/lib/tasks";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tasks-shared";
 import { today } from "@/lib/jalali";
+import { normalizePersian } from "@/lib/search";
 import { TaskCard } from "@/components/task-card";
 import { Select } from "@/components/select";
 import { EmptyState, PageHeader, btn, input, label } from "@/components/ui";
@@ -45,10 +46,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (priority) filters.push({ priority });
   if (sectionId) filters.push({ sectionId });
   if (query) {
+    const term = normalizePersian(query);
     filters.push({
       OR: [
-        { title: { contains: query } },
-        { description: { contains: query } },
+        { title: { contains: term } },
+        { description: { contains: term } },
       ],
     });
   }

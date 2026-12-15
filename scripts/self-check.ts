@@ -51,5 +51,11 @@ assert.equal(workLogLock(created, created.getTime() + 59 * 60_000).locked, false
 assert.equal(workLogLock(created, created.getTime() + 60 * 60_000).locked, true);
 assert.equal(workLogLock(created, created.getTime() + 61 * 60_000).locked, true);
 
+// Persian search: a query typed with an Arabic keyboard still finds Persian text.
+assert.equal(normalizePersian("كارها"), "کارها", "Arabic kaf and yeh fold to Persian");
+assert.equal(normalizePersian("دريافت"), "دریافت");
+assert.equal(normalizePersian("کار"), "کار", "Persian input is left alone");
+assert.equal(normalizePersian("گزارشها"), "گزارشها", "ZWNJ survives for now");
+
 assert.ok(today() instanceof Date);
 console.log("self-check ok");

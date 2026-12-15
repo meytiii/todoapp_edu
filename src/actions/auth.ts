@@ -44,6 +44,10 @@ export async function updateProfileAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (user.role !== "SUPERUSER") {
+    return { error: "فقط مدیر سیستم امکان ویرایش مشخصات را دارد." };
+  }
+
   const fullName = String(formData.get("fullName") ?? "").trim();
   const personnelCode = toEn(String(formData.get("personnelCode") ?? "")).trim();
 
@@ -52,7 +56,7 @@ export async function updateProfileAction(
 
   // Only the superuser has no manager above them, so only they may rewrite their own login id.
   const data: { fullName: string; personnelCode?: string } = { fullName };
-  if (user.role === "SUPERUSER" && personnelCode) {
+  if (personnelCode) {
     if (!/^\d{3,20}$/.test(personnelCode)) {
       return { error: "کد پرسنلی باید عددی و بین ۳ تا ۲۰ رقم باشد." };
     }
