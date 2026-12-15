@@ -3,6 +3,37 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getVapidKeys, sendWebPushToUsers } from "@/lib/web-push";
 
+const ALLOWED_PUSH_SUFFIXES = [
+  "fcm.googleapis.com",
+  "push.services.mozilla.com",
+  "notify.windows.com",
+  "push.apple.com",
+];
+
+function isAllowedPushEndpoint(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return false;
+    if (parsed.username || parsed.password || parsed.port) return false;
+    const host = parsed.hostname.toLowerCase();
+    return ALLOWED_PUSH_SUFFIXES.some(
+      (suffix) => host === suffix || host.endsWith(`.${suffix}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isValidPushKeys(p256dh: string, auth: string): boolean {
+  try {
+    const pub = Buffer.from(p256dh, "base64url");
+    const secret = Buffer.from(auth, "base64url");
+    return pub.length === 65 && pub[0] === 0x04 && secret.length === 16;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "احراز هویت نامعتبر است." }, { status: 401 });
@@ -52,13 +83,8 @@ export async function POST(request: Request) {
   if (!endpoint || !p256dh || !auth) {
     return NextResponse.json({ error: "اطلاعات اشتراک اعلان معتبر نیست." }, { status: 400 });
   }
-  try {
-    const parsed = new URL(endpoint);
-    if (parsed.protocol !== "https:") {
-      return NextResponse.json({ error: "نشانی پوش معتبر نیست." }, { status: 400 });
-    }
-  } catch {
-    return NextResponse.json({ error: "نشانی پوش معتبر نیست." }, { status: 400 });
+  if (!isAllowedPushEndpoint(endpoint) || !isValidPushKeys(p256dh, auth)) {
+    return NextResponse.json({ error: "نشانی یا کلید اشتراک اعلان معتبر نیست." }, { status: 400 });
   }
 
   await prisma.pushSubscription.upsert({

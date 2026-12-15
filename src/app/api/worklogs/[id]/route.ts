@@ -39,6 +39,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const payload = (await request.json().catch(() => null)) as { body?: string } | null;
   const body = payload?.body?.trim();
   if (!body) return NextResponse.json({ error: "متن گزارش الزامی است." }, { status: 400 });
+  if (body.length > 10_000) {
+    return NextResponse.json({ error: "متن گزارش نباید بیش از ۱۰۰۰۰ کاراکتر باشد." }, { status: 400 });
+  }
 
   const updated = await prisma.workLog.update({
     where: { id },

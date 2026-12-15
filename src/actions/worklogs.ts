@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { notify, taskParticipantIds } from "@/lib/notify";
 import { taskCapabilities } from "@/lib/rbac";
 import { accessInclude } from "@/lib/tasks";
-import { storeFiles, attachmentRows } from "@/lib/uploads";
+import { storeFiles, attachmentRows, UploadValidationError } from "@/lib/uploads";
 import type { ActionState } from "@/lib/types";
 
 export async function addWorkLogAction(
@@ -18,6 +18,7 @@ export async function addWorkLogAction(
   const body = String(formData.get("body") ?? "").trim();
 
   if (!body) return { error: "متن گزارش اقدامات الزامی است." };
+  if (body.length > 10_000) return { error: "متن گزارش نباید بیش از ۱۰۰۰۰ کاراکتر باشد." };
 
   const task = await prisma.task.findUnique({ where: { id: taskId }, include: accessInclude });
   if (!task) return { error: "کار یافت نشد." };
@@ -25,9 +26,15 @@ export async function addWorkLogAction(
     return { error: "ثبت گزارش برای این کار مجاز نیست." };
   }
 
-  const stored = await storeFiles(
-    formData.getAll("attachments").filter((item): item is File => item instanceof File),
-  );
+  let stored;
+  try {
+    stored = await storeFiles(
+      formData.getAll("attachments").filter((item): item is File => item instanceof File),
+    );
+  } catch (error) {
+    if (error instanceof UploadValidationError) return { error: error.message };
+    throw error;
+  }
 
   await prisma.workLog.create({
     data: {

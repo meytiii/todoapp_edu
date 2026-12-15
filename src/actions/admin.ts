@@ -5,6 +5,7 @@ import { Prisma, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole, hashPassword } from "@/lib/auth";
 import { toEn } from "@/lib/jalali";
+import { validateNewPassword } from "@/lib/password-policy";
 import type { ActionState } from "@/lib/types";
 
 const DEFAULT_PASSWORD = "123456";
@@ -116,6 +117,9 @@ export async function createDepartmentAction(
   const subtitle = text(formData, "subtitle");
   const headUserId = text(formData, "headUserId");
   if (!name) return { error: "نام اداره الزامی است." };
+  if (name.length > 120 || subtitle.length > 200) {
+    return { error: "طول نام اداره یا سازمان بیش از حد مجاز است." };
+  }
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -144,14 +148,18 @@ export async function updateDepartmentAction(
   await superuser();
   const id = text(formData, "id");
   const name = text(formData, "name");
+  const subtitle = text(formData, "subtitle");
   const headUserId = text(formData, "headUserId");
   if (!id || !name) return { error: "نام اداره الزامی است." };
+  if (name.length > 120 || subtitle.length > 200) {
+    return { error: "طول نام اداره یا سازمان بیش از حد مجاز است." };
+  }
 
   try {
     await prisma.$transaction(async (tx) => {
       await tx.department.update({
         where: { id },
-        data: { name, subtitle: text(formData, "subtitle") || null },
+        data: { name, subtitle: subtitle || null },
       });
       if (headUserId) {
         await assignDepartmentHead(tx, id, headUserId);
@@ -193,6 +201,7 @@ export async function createSectionAction(
   const departmentId = text(formData, "departmentId");
   const headUserId = text(formData, "headUserId");
   if (!name || !departmentId) return { error: "نام بخش و اداره الزامی است." };
+  if (name.length > 120) return { error: "نام بخش نباید بیش از ۱۲۰ کاراکتر باشد." };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -222,6 +231,7 @@ export async function updateSectionAction(
   const departmentId = text(formData, "departmentId");
   const headUserId = text(formData, "headUserId");
   if (!id || !name || !departmentId) return { error: "نام بخش و اداره الزامی است." };
+  if (name.length > 120) return { error: "نام بخش نباید بیش از ۱۲۰ کاراکتر باشد." };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -321,6 +331,7 @@ export async function createUserAction(
   const sectionId = text(formData, "sectionId") || null;
 
   if (!personnelCode || !fullName) return { error: "کد پرسنلی و نام و نام خانوادگی الزامی است." };
+  if (fullName.length > 80) return { error: "نام و نام خانوادگی نباید بیش از ۸۰ کاراکتر باشد." };
   if (!/^[0-9]{3,20}$/.test(personnelCode)) return { error: "کد پرسنلی باید فقط شامل رقم باشد." };
   if (!role) return { error: "نقش کاربر را انتخاب کنید." };
   if (role === "SPECIALIST" && !departmentId) return { error: "اداره کارشناس را انتخاب کنید." };
@@ -375,13 +386,21 @@ export async function updateUserAction(
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!id || !fullName) return { error: "نام و نام خانوادگی الزامی است." };
+  if (fullName.length > 80) return { error: "نام و نام خانوادگی نباید بیش از ۸۰ کاراکتر باشد." };
   if (!role) return { error: "نقش را انتخاب کنید." };
   if (role === "SPECIALIST" && (!departmentId || !sectionId)) {
     return { error: "برای کارشناس، انتخاب اداره و بخش الزامی است." };
   }
   if (id === admin.id && !isActive) return { error: "غیرفعال کردن حساب خودتان مجاز نیست." };
+  const existingUser = await prisma.user.findUnique({
+    where: { id },
+    select: { personnelCode: true, role: true, isActive: true },
+  });
+  if (!existingUser) return { error: "کاربر یافت نشد." };
+
   if (newPassword) {
-    if (newPassword.length < 6) return { error: "رمز عبور جدید باید حداقل ۶ کاراکتر باشد." };
+    const passwordError = validateNewPassword(newPassword, existingUser.personnelCode);
+    if (passwordError) return { error: passwordError };
     if (newPassword !== confirmPassword) return { error: "تکرار رمز عبور جدید مطابقت ندارد." };
   }
 
@@ -399,6 +418,9 @@ export async function updateUserAction(
     if (headConflict) return { error: headConflict };
   }
 
+  const shouldRevokeSessions =
+    Boolean(newPassword) || !isActive || existingUser.role !== role;
+
   await prisma.user.update({
     where: { id },
     data: {
@@ -407,6 +429,7 @@ export async function updateUserAction(
       departmentId,
       sectionId: sectionId || null,
       isActive,
+      ...(shouldRevokeSessions ? { sessionVersion: { increment: 1 } } : {}),
       ...(newPassword ? { passwordHash: await hashPassword(newPassword) } : {}),
     },
   });
@@ -421,8 +444,12 @@ export async function resetPasswordAction(formData: FormData) {
 
   await prisma.user.update({
     where: { id },
-    data: { passwordHash: await hashPassword(DEFAULT_PASSWORD) },
+    data: {
+      passwordHash: await hashPassword(DEFAULT_PASSWORD),
+      sessionVersion: { increment: 1 },
+    },
   });
+  console.info("[admin] password reset", { targetUserId: id, byAdminId: admin.id });
   revalidatePath("/admin/users");
 }
 

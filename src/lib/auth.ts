@@ -37,8 +37,8 @@ export async function verifyPassword(password: string, hash: string) {
   return bcrypt.compare(password, hash);
 }
 
-export async function createSession(userId: string) {
-  const token = await new SignJWT({ sub: userId })
+export async function createSession(userId: string, sessionVersion = 1) {
+  const token = await new SignJWT({ sub: userId, ver: sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_HOURS}h`)
@@ -66,10 +66,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null;
 
   let userId: string;
+  let tokenVersion: number;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    if (!payload.sub) return null;
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    if (!payload.sub || typeof payload.ver !== "number") return null;
     userId = payload.sub;
+    tokenVersion = payload.ver;
   } catch {
     return null;
   }
@@ -78,7 +80,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     where: { id: userId },
     include: { department: true, section: true },
   });
-  if (!user || !user.isActive) return null;
+  if (!user || !user.isActive || user.sessionVersion !== tokenVersion) return null;
+  if (user.role !== "SUPERUSER" && user.department && !user.department.isActive) return null;
 
   return {
     id: user.id,

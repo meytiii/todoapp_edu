@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { parseIsoDate } from "@/lib/jalali";
 import { notify, taskParticipantIds } from "@/lib/notify";
-import { storeFiles, attachmentRows } from "@/lib/uploads";
+import { storeFiles, attachmentRows, UploadValidationError } from "@/lib/uploads";
 import { taskCapabilities, validateAssignees } from "@/lib/rbac";
 import { accessInclude } from "@/lib/tasks";
 import type { ActionState } from "@/lib/types";
@@ -83,7 +83,9 @@ export async function createTaskAction(
   const requested = formData.getAll("assigneeIds").map(String).filter(Boolean);
 
   if (!title) return { error: "عنوان کار الزامی است." };
+  if (title.length > 200) return { error: "عنوان کار نباید بیش از ۲۰۰ کاراکتر باشد." };
   if (!description) return { error: "شرح کار الزامی است." };
+  if (description.length > 10_000) return { error: "شرح کار نباید بیش از ۱۰۰۰۰ کاراکتر باشد." };
   if (dueRaw && !dueDate) return { error: "تاریخ مهلت معتبر نیست." };
   if (actor.role === "SPECIALIST" && type === "GROUP") {
     return { error: "کارشناس اجازه ایجاد کار گروهی ندارد." };
@@ -130,7 +132,13 @@ export async function createTaskAction(
     sectionId = actor.sectionId ?? people[0]?.sectionId ?? null;
   }
 
-  const stored = await storeFiles(files(formData));
+  let stored;
+  try {
+    stored = await storeFiles(files(formData));
+  } catch (error) {
+    if (error instanceof UploadValidationError) return { error: error.message };
+    throw error;
+  }
 
   const task = await prisma.task.create({
     data: {
@@ -171,7 +179,9 @@ export async function updateTaskAction(
   const dueRaw = text(formData, "dueDate");
   const dueDate = readDueDate(dueRaw);
   if (!title) return { error: "عنوان کار الزامی است." };
+  if (title.length > 200) return { error: "عنوان کار نباید بیش از ۲۰۰ کاراکتر باشد." };
   if (!description) return { error: "شرح کار الزامی است." };
+  if (description.length > 10_000) return { error: "شرح کار نباید بیش از ۱۰۰۰۰ کاراکتر باشد." };
   if (dueRaw && !dueDate) return { error: "تاریخ مهلت معتبر نیست." };
 
   let assigneeIds = existing.assignees.map((a) => a.userId);
@@ -190,7 +200,13 @@ export async function updateTaskAction(
     assigneeIds = validation.ids;
   }
 
-  const stored = await storeFiles(files(formData));
+  let stored;
+  try {
+    stored = await storeFiles(files(formData));
+  } catch (error) {
+    if (error instanceof UploadValidationError) return { error: error.message };
+    throw error;
+  }
   const dueChanged = (existing.dueDate?.getTime() ?? null) !== (dueDate?.getTime() ?? null);
   const detailsChanged =
     title !== existing.title ||

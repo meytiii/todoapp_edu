@@ -42,7 +42,9 @@ export async function createScheduleAction(
   const dayOfMonthRaw = Number(text(formData, "dayOfMonth"));
 
   if (!title) return { error: "عنوان زمان بندی الزامی است." };
+  if (title.length > 200) return { error: "عنوان زمان بندی نباید بیش از ۲۰۰ کاراکتر باشد." };
   if (!description) return { error: "شرح کار الزامی است." };
+  if (description.length > 10_000) return { error: "شرح کار نباید بیش از ۱۰۰۰۰ کاراکتر باشد." };
   if (!recurrence) return { error: "دوره تکرار را انتخاب کنید." };
   if (!startDate) return { error: "تاریخ شروع الزامی است." };
   if (actor.role === "SPECIALIST" && type === "GROUP") {
@@ -102,6 +104,7 @@ export async function createScheduleAction(
 
 export async function toggleScheduleAction(formData: FormData) {
   const actor = await requireUser();
+  if (actor.role === "SUPERUSER" || !actor.departmentId) return;
   const id = String(formData.get("id") ?? "");
   const schedule = await prisma.taskSchedule.findUnique({ where: { id } });
   if (!schedule || schedule.departmentId !== actor.departmentId) return;

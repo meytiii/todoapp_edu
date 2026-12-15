@@ -4,8 +4,11 @@ import { useRef, useState } from "react";
 import { CloudUpload, FileText, X } from "lucide-react";
 import { toFa } from "@/lib/jalali";
 
-// Mirrors MAX_UPLOAD_BYTES in src/lib/uploads.ts, which is server-only.
+// Mirrors MAX_UPLOAD_BYTES / limits in src/lib/uploads.ts, which is server-only.
 const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_FILES = 10;
+const ALLOWED_ACCEPT =
+  ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.png,.jpg,.jpeg,.webp,.zip,.rar,.7z";
 
 function readableSize(bytes: number) {
   const kb = Math.max(1, Math.round(bytes / 1024));
@@ -45,6 +48,11 @@ export function FileDropzone({
     setError(null);
     const next = [...files];
     for (const file of incoming) {
+      if (next.length >= MAX_FILES) {
+        setError("حداکثر ۱۰ فایل قابل پیوست است.");
+        sync(next);
+        return;
+      }
       if (!next.some((queued) => queued.name === file.name && queued.size === file.size)) next.push(file);
     }
     sync(next);
@@ -60,6 +68,7 @@ export function FileDropzone({
         id={id}
         name={name}
         type="file"
+        accept={ALLOWED_ACCEPT}
         multiple
         className="hidden"
         onChange={(event) => {

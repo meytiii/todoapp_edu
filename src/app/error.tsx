@@ -21,11 +21,6 @@ export default function ErrorPage({
         <p className="mt-2 text-sm leading-7 text-text/60">
           انجام این عملیات ممکن نشد. دوباره تلاش کنید؛ اگر مشکل ادامه داشت با مدیر سیستم تماس بگیرید.
         </p>
-        {error.digest ? (
-          <p className="mt-2 text-xs text-text/40" dir="ltr">
-            {error.digest}
-          </p>
-        ) : null}
         <div className="mt-6 flex items-center justify-center gap-2">
           <button
             type="button"

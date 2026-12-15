@@ -91,8 +91,8 @@ export default async function ProfilePage() {
 
         <div className="rounded-[8px] border border-line bg-surface p-5">
           <h2 className="mb-1 text-base font-bold text-text">تغییر رمز عبور</h2>
-          <p className="mb-4 text-[0.8125rem] text-text/55">
-            رمز عبور جدید باید حداقل ۶ کاراکتر باشد.
+          <p className="mb-4 text-[0.8125rem] text-text/65">
+            رمز عبور جدید باید حداقل ۸ کاراکتر باشد.
           </p>
           <ActionForm action={changePasswordAction} submitLabel="تغییر رمز عبور" className="max-w-sm">
             <div className="space-y-3">
@@ -116,7 +116,7 @@ export default async function ProfilePage() {
                   name="newPassword"
                   autoComplete="new-password"
                   required
-                  minLength={6}
+                  minLength={8}
                   showStrength
                 />
               </div>

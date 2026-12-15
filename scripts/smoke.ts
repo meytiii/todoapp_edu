@@ -28,7 +28,7 @@ async function cleanup() {
 }
 
 async function tokenFor(userId: string) {
-  return new SignJWT({ sub: userId })
+  return new SignJWT({ sub: userId, ver: 1 })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("1h")

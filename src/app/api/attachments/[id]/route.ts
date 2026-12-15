@@ -37,11 +37,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   try {
     const file = await readFile(filePath);
+    const safeDownloadName = attachment.originalName.replace(/[\u0000-\u001f\u007f"\\/;]/g, "_");
     return new NextResponse(new Uint8Array(file), {
       headers: {
-        "Content-Type": attachment.mimeType,
+        "Content-Type": "application/octet-stream",
         "Content-Length": String(attachment.size),
-        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
+        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(safeDownloadName)}`,
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cache-Control": "private, no-store",
       },
     });

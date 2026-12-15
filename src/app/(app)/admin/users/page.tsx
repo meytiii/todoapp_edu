@@ -260,7 +260,7 @@ export default async function UsersPage() {
                           </label>
                           <div className="border-t border-line pt-3">
                             <p className="mb-2 text-[0.8125rem] text-text/50">
-                              برای تغییر رمز عبور، هر دو کادر را پر کنید. اگر خالی بماند رمز فعلی تغییر نمی
+                              برای تغییر رمز عبور (حداقل ۸ کاراکتر)، هر دو کادر را پر کنید. اگر خالی بماند رمز فعلی تغییر نمی
                               کند.
                             </p>
                             <div className="grid gap-3 sm:grid-cols-2">
@@ -272,7 +272,7 @@ export default async function UsersPage() {
                                   id={`newPassword-${user.id}`}
                                   name="newPassword"
                                   autoComplete="new-password"
-                                  minLength={6}
+                                  minLength={8}
                                   showStrength
                                 />
                               </div>

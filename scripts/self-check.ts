@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { addDays, formatJalali, isOffDay, isoDate, jalaliToDate, persianWeekday, today } from "../src/lib/jalali";
 import { occurrencesBetween } from "../src/lib/schedule";
+import { validateNewPassword } from "../src/lib/password-policy";
 import { buildVapidAuthHeader, encryptWebPushPayload } from "../src/lib/web-push-crypto";
 import { workLogLock } from "../src/lib/worklog";
 import { normalizePersian } from "../src/lib/search";
@@ -72,5 +73,11 @@ const vapidKeys = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const vapidPriv = vapidKeys.privateKey.export({ format: "pem", type: "pkcs8" }).toString();
 const vapidHeader = buildVapidAuthHeader("https://fcm.googleapis.com/fcm/send/abc", uaPub, vapidPriv);
 assert.ok(vapidHeader.startsWith("vapid t=") && vapidHeader.includes(", k="));
+
+// Password policy checks (ASVS 6.2.1 / 6.2.4).
+assert.ok(validateNewPassword("short", "1001") !== null, "rejects < 8 chars");
+assert.ok(validateNewPassword("12345678", "1001") !== null, "rejects common passwords");
+assert.ok(validateNewPassword("90000100", "90000100") !== null, "rejects personnelCode match");
+assert.equal(validateNewPassword("Barmak!9405", "1001"), null, "accepts strong password");
 
 console.log("self-check ok");
