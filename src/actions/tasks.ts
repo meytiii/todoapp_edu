@@ -150,7 +150,13 @@ export async function createTaskAction(
       departmentId: actor.departmentId,
       sectionId,
       creatorId: actor.id,
-      assignees: { create: assigneeIds.map((userId) => ({ userId })) },
+      // The creator wrote the task, so their own view counts from this moment.
+      assignees: {
+        create: assigneeIds.map((userId) => ({
+          userId,
+          seenAt: userId === actor.id ? new Date() : null,
+        })),
+      },
       attachments: { create: attachmentRows(stored, actor.id, {}) },
     },
   });
