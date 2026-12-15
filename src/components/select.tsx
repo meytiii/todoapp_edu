@@ -3,14 +3,37 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import type { ReactNode } from "react";
 import { ChevronDown, Search } from "lucide-react";
 
 export type SelectOption = {
   value: string;
   label: string;
   description?: string;
+  /** Small icon badge drawn before the label. Pass a rendered icon, not a component. */
+  icon?: ReactNode;
+  tone?: "gold" | "ink" | "alarm" | "muted";
   disabled?: boolean;
 };
+
+const TONES = {
+  gold: "border-gold/40 bg-gold/10 text-gold",
+  ink: "border-ink/25 bg-ink/5 text-ink",
+  alarm: "border-alarm/30 bg-alarm/5 text-alarm",
+  muted: "border-line bg-head text-text/50",
+};
+
+function OptionIcon({ option }: { option: SelectOption }) {
+  if (!option.icon) return null;
+  return (
+    <span
+      aria-hidden
+      className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] border ${TONES[option.tone ?? "muted"]}`}
+    >
+      {option.icon}
+    </span>
+  );
+}
 
 function normalizeFa(text: string) {
   return text
@@ -236,8 +259,9 @@ export function Select({
           }
         }}
       >
-        <span className={`min-w-0 truncate ${selected ? "" : "text-text/40"}`}>
-          {selected?.label ?? placeholder}
+        <span className={`flex min-w-0 items-center gap-2 ${selected ? "" : "text-text/40"}`}>
+          {selected ? <OptionIcon option={selected} /> : null}
+          <span className="min-w-0 truncate">{selected?.label ?? placeholder}</span>
         </span>
         <ChevronDown
           size={15}
@@ -310,6 +334,7 @@ export function Select({
                         option.disabled ? "cursor-not-allowed opacity-45" : ""
                       }`}
                     >
+                      <OptionIcon option={option} />
                       <span className="min-w-0 flex-1 truncate text-start">{option.label}</span>
                       {option.description ? (
                         <span className="shrink-0 text-xs text-text/45">{option.description}</span>

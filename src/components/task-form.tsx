@@ -1,15 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { Flag, User, Users } from "lucide-react";
 import type { Priority, TaskType } from "@prisma/client";
 import { createTaskAction, updateTaskAction } from "@/actions/tasks";
 import { ActionForm } from "@/components/action-form";
 import { AssigneePicker } from "@/components/assignee-picker";
 import type { PickerPerson } from "@/lib/roles";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
+import { FileDropzone } from "@/components/file-dropzone";
 import { Select } from "@/components/select";
 import { input, label } from "@/components/ui";
 import { PRIORITY_OPTIONS } from "@/lib/tasks-shared";
+
+const PRIORITY_TONES: Record<Priority, "gold" | "ink" | "alarm" | "muted"> = {
+  LOW: "muted",
+  MEDIUM: "gold",
+  HIGH: "ink",
+  URGENT: "alarm",
+};
 
 export type TaskFormDefaults = {
   id?: string;
@@ -78,8 +87,8 @@ export function TaskForm({
               value={type}
               onChange={(next) => setType(next as TaskType)}
               options={[
-                { value: "SOLO", label: "شخصی" },
-                { value: "GROUP", label: "گروهی" },
+                { value: "SOLO", label: "شخصی", icon: <User size={13} />, tone: "muted" },
+                { value: "GROUP", label: "گروهی", icon: <Users size={13} />, tone: "gold" },
               ]}
             />
           ) : (
@@ -96,7 +105,16 @@ export function TaskForm({
           <label className={label} htmlFor="priority">
             اولویت
           </label>
-          <Select id="priority" name="priority" defaultValue={defaults?.priority ?? "MEDIUM"} options={PRIORITY_OPTIONS} />
+          <Select
+            id="priority"
+            name="priority"
+            defaultValue={defaults?.priority ?? "MEDIUM"}
+            options={PRIORITY_OPTIONS.map((option) => ({
+              ...option,
+              icon: <Flag size={13} />,
+              tone: PRIORITY_TONES[option.value as Priority],
+            }))}
+          />
         </div>
 
         <div>
@@ -162,17 +180,7 @@ export function TaskForm({
         ) : null}
 
         <div className="sm:col-span-2">
-          <label className={label} htmlFor="attachments">
-            پیوست ها (اختیاری)
-          </label>
-          <input
-            id="attachments"
-            name="attachments"
-            type="file"
-            multiple
-            className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[0.8125rem] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[0.8125rem] file:text-text"
-          />
-          <p className="mt-1 text-[0.8125rem] text-text/50">حداکثر حجم هر فایل ۲۰ مگابایت.</p>
+          <FileDropzone />
         </div>
       </div>
     </ActionForm>

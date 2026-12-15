@@ -130,7 +130,86 @@ body {
   .select-panel {
     animation: none;
   }
+  .clock-digit-item,
+  .stepper-check,
+  .stepper-current,
+  .file-row {
+    animation: none;
+  }
+  .clock-colon {
+    animation: none;
+  }
 }
+
+/* src/components/live-clock.tsx — each digit rolls in from below like a counter. */
+.clock-digit {
+  position: relative;
+  display: inline-block;
+  width: 1.1ch;
+  height: 1.15em;
+  overflow: hidden;
+  text-align: center;
+}
+
+.clock-digit-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: clock-digit-in 380ms cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+@keyframes clock-digit-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.clock-colon {
+  animation: clock-colon-blink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes clock-colon-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* src/components/status-stepper.tsx — the finished step springs, the current one breathes. */
+.stepper-check {
+  animation: stepper-check-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* src/components/file-dropzone.tsx — each queued file slides in. */
+.file-row {
+  animation: file-row-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes file-row-in {
+  from {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+}
+
+@keyframes stepper-check-in {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.stepper-current {
+  animation: stepper-ring 2.4s ease-in-out infinite;
+}
+
+@keyframes stepper-ring {
+  50% {
+    box-shadow: 0 0 0 5px rgb(198 166 107 / 0.18);
+  }
+}
+
 
 /* DESIGN_SYSTEM.md §7 — the logo is filled with the theme accent through its
    alpha channel, so it stays on-palette on both the dark sidebar and ivory pages. */

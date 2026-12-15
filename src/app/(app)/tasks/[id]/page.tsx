@@ -12,6 +12,8 @@ import { setTaskStatusAction, updateAssigneesAction } from "@/actions/tasks";
 import { ActionForm } from "@/components/action-form";
 import { AssigneePicker } from "@/components/assignee-picker";
 import { AttachmentList } from "@/components/attachment-list";
+import { FileDropzone } from "@/components/file-dropzone";
+import { StatusStepper } from "@/components/status-stepper";
 import { WorkLogItem } from "@/components/work-log-item";
 import {
   btn,
@@ -117,6 +119,10 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
           ) : null}
         </dl>
 
+        <div className="mt-4 border-t border-line pt-4">
+          <StatusStepper status={task.status} />
+        </div>
+
         {caps.complete ? (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {task.status !== "IN_PROGRESS" ? (
@@ -176,16 +182,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
                   </label>
                   <textarea id="body" name="body" rows={4} className={input} required />
                   <div className="mt-3">
-                    <label className={label} htmlFor="attachments">
-                      پیوست (اختیاری)
-                    </label>
-                    <input
-                      id="attachments"
-                      name="attachments"
-                      type="file"
-                      multiple
-                      className="block w-full cursor-pointer rounded-[6px] border border-line bg-surface px-3 py-2 text-[0.8125rem] text-text/70 file:ml-3 file:rounded-[4px] file:border-0 file:bg-head file:px-3 file:py-1 file:text-[0.8125rem] file:text-text"
-                    />
+                    <FileDropzone id="worklog-attachments" label="پیوست (اختیاری)" />
                   </div>
                 </ActionForm>
               ) : null}

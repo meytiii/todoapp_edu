@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { LogoMark } from "@/components/logo-mark";
+import { LiveClock } from "@/components/live-clock";
 import { toFa } from "@/lib/jalali";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; badge?: number };
@@ -84,17 +85,19 @@ export function AppShell({
     pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
   const brand = (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-2.5">
       {logoSrc ? (
-        <LogoMark src={logoSrc} className="h-8 w-8 text-gold" />
+        <LogoMark src={logoSrc} className="h-16 w-16 shrink-0 text-gold" />
       ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-gold/70 text-base font-bold text-gold">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[6px] border border-gold/70 text-[1.375rem] font-bold text-gold">
           ه
         </span>
       )}
-      <div className="leading-tight">
-        <p className="text-sm font-bold text-white">برمک</p>
-        <p className="text-xs text-white/50">برنامه ریزی و مدیریت کارها</p>
+      <div className="min-w-0 leading-tight">
+        <p className="text-base font-bold text-white">برمک</p>
+        <p className="mt-0.5 whitespace-nowrap text-xs text-white/65">
+          برنامه ریزی و مدیریت کارها
+        </p>
       </div>
     </div>
   );
@@ -107,11 +110,11 @@ export function AppShell({
         }`}
         aria-label="ناوبری اصلی"
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+        <div className="relative flex items-center border-b border-white/10 px-4 py-4">
           {brand}
           <button
             type="button"
-            className="text-white/60 hover:text-white lg:hidden"
+            className="absolute left-3 top-3 rounded-[4px] p-1 text-white/60 hover:text-white lg:hidden"
             onClick={() => setOpen(false)}
             aria-label="بستن منو"
           >
@@ -125,6 +128,10 @@ export function AppShell({
           {user.sectionName ? (
             <p className="text-[0.8125rem] text-white/60">{user.sectionName}</p>
           ) : null}
+        </div>
+
+        <div className="border-b border-white/10 px-5 py-3">
+          <LiveClock />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-2 py-3">
