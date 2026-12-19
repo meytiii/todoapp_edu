@@ -53,3 +53,5 @@ next-env.d.ts
 # local deploy scripts
 /deploy.ps1
 /deploy.bat
+
+sample_project/*
